@@ -8,15 +8,15 @@ Every frame has the Speed-O-Controls logo top left, the SMME logo top right and 
 
 | Time | Scene |
 |---|---|
-| 0–4s | Logo reveal |
-| 4–8s | Title: Speed-O-Controls at **SMME 2026**, with the full exhibition name |
-| 8–12s | Event details: 8–10 December 2026 · Biswa Bangla Exhibition Center · Hall B, Stall No. 113 |
+| 0–4s | Logo reveal: "SMME 2026 · Highlights" |
+| 4–8s | Title: Highlights from **SMME 2026**, with the full exhibition name |
+| 8–12s | Event recap: held on 8–10 December 2026 · Biswa Bangla Exhibition Center · Hall B, Stall No. 113 |
 | 12–20s | Our stall, four shots in one card (the full band enters here) |
 | 20–24s | Triptych: Precision. Control. Reliability. |
 | 24–28s | On the floor, quick product cuts |
 | 28–44s | Conversations with visitors and partners |
 | 44–48s | THANK YOU (lands on the music's next phrase) with a photo tile burst |
-| 48–52s | End card: logo, hashtags, stall and venue, MK Power & Control logo |
+| 48–52s | End card: logo, hashtags, event dates and venue, MK Power & Control logo |
 
 ## Commands
 

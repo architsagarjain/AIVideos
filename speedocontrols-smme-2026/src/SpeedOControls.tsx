@@ -23,8 +23,8 @@ const BOOTH: CardShot[] = [
   {at: 180, enter: 'iris', T: 18, pic: {n: photo(11), fx: 45, fy: 50, zoom: [1.12, 1.03]}},
 ];
 const BOOTH_CAPTIONS: CardCaption[] = [
-  {from: 8, to: 116, label: 'Our stall · Hall B', text: 'Crane control solutions on display', accent: {crane: C.orange, Crane: C.orange}},
-  {from: 124, to: 238, label: 'Biswa Bangla, New Town', text: 'Showcasing our range to the steel industry', accent: {steel: C.blue}},
+  {from: 8, to: 116, label: 'Our stall · Hall B', text: 'Showcased our crane control solutions', accent: {crane: C.orange}},
+  {from: 124, to: 238, label: 'Biswa Bangla, New Town', text: 'Presented our range to the steel industry', accent: {steel: C.blue}},
 ];
 
 const FLOOR: CardShot[] = [
@@ -45,7 +45,7 @@ const VISITORS: CardShot[] = [
   {at: 360, enter: 'push', T: 16, pic: {n: photo(18), pan: [35, 60], fy: 50, zoom: [1.04, 1.18]}},
 ];
 const VISITOR_CAPTIONS: CardCaption[] = [
-  {from: 8, to: 232, label: 'Conversations', text: 'Connecting with the steel industry', accent: {steel: C.orange}},
+  {from: 8, to: 232, label: 'Conversations', text: 'Connected with the steel industry', accent: {steel: C.orange}},
   {from: 244, to: 472, label: 'Visitors & partners', text: 'Great discussions at Hall B', accent: {Hall: C.blue, B: C.blue}},
 ];
 

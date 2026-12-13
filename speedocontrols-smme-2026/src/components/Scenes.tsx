@@ -61,7 +61,7 @@ export const LogoIntro: React.FC = () => {
         </div>
         <div style={{marginTop: 54, height: 6, width: 620 * line, borderRadius: 3, background: gradientBar}} />
         <div style={{marginTop: 30}}>
-          <Label text="At SMME 2026 · Kolkata" delay={64} color={C.muted} size={26} />
+          <Label text="SMME 2026 · Highlights" delay={64} color={C.muted} size={26} />
         </div>
       </AbsoluteFill>
     </Page>
@@ -76,7 +76,7 @@ export const TitleScene: React.FC = () => {
     <Page>
       <Header animate />
       <div style={{position: 'absolute', left: 48, right: 48, top: 168, display: 'flex', flexDirection: 'column', gap: 6}}>
-        <Label text="Speed-O-Controls at" delay={10} size={28} />
+        <Label text="Highlights from" delay={10} size={28} />
         <RevealWords text="SMME 2026" delay={16} size={150} weight={900} lineHeight={1} accent={{SMME: C.orange}} />
         <div
           style={{
@@ -172,9 +172,9 @@ export const InfoScene: React.FC = () => {
     <Page>
       <Header />
       <div style={{position: 'absolute', left: 40, right: 40, top: 160, display: 'flex', flexDirection: 'column', gap: 18}}>
-        <InfoCard icon={<CalendarIcon color={C.orange} />} label="DATES" value="8 – 10 December 2026" delay={4} />
+        <InfoCard icon={<CalendarIcon color={C.orange} />} label="HELD ON" value="8 – 10 December 2026" delay={4} />
         <InfoCard icon={<Pin size={44} color={C.orange} />} label="VENUE · NEW TOWN, KOLKATA" value="Biswa Bangla Exhibition Center" delay={10} />
-        <InfoCard icon={<StallIcon color={C.white} />} label="FIND US AT" value="Hall B · Stall No. 113" delay={16} strong />
+        <InfoCard icon={<StallIcon color={C.white} />} label="WE WERE AT" value="Hall B · Stall No. 113" delay={16} strong />
       </div>
       <Card x={CARD.x} y={640} w={CARD.w} h={SAFE_BOTTOM - 640} style={{transform: `translateY(${(1 - card) * 720}px)`}}>
         <KenBurns pic={{n: photo(3), fx: 50, fy: 50, zoom: [1.03, 1.12]}} />
@@ -380,7 +380,7 @@ export const EndCard: React.FC = () => {
           })}
         </div>
         <div style={{marginTop: 30}}>
-          <Label text="Hall B · Stall 113 · Biswa Bangla Exhibition Center" delay={56} color={C.muted} size={22} />
+          <Label text="SMME 2026 · 8 – 10 December · Biswa Bangla, Kolkata" delay={56} color={C.muted} size={22} />
         </div>
         <div style={{marginTop: 70, opacity: mk, transform: `translateY(${(1 - mk) * 20}px)`}}>
           <Img src={staticFile('mk_logo.png')} style={{width: 240, display: 'block'}} />
