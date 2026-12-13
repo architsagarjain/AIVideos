@@ -10,6 +10,4 @@ It was great to meet so many people from the steel and metallurgy industry at ou
 
 ---
 
-**Required music credit (keep this line in the post):**
-
-Music: "Impact Allegretto" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/
+**Music:** "Motivating Mornings" by Ahjay Stelino, from Mixkit (mixkit.co), used under the Mixkit Stock Music Free License. It allows social media posts and online ads, and no credit line is required.

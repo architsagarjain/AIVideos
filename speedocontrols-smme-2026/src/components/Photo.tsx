@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {C, FONT_DISPLAY, HEADER, WIDTH} from '../theme';
+import {C, FOOTER_H, WIDTH} from '../theme';
 
 // Inside a <Sequence>, useVideoConfig() reports that sequence's length.
 export const useShotLength = () => useVideoConfig().durationInFrames;
@@ -82,12 +82,7 @@ export const Header: React.FC<{animate?: boolean}> = ({animate = false}) => {
       }}
     >
       <Img src={staticFile('logo.png')} style={{width: 330, display: 'block'}} />
-      <div style={{textAlign: 'right', fontFamily: FONT_DISPLAY}}>
-        <div style={{fontWeight: 800, fontSize: 26, letterSpacing: '0.16em', color: C.orange}}>{HEADER.title}</div>
-        <div style={{fontWeight: 600, fontSize: 20, letterSpacing: '0.2em', color: C.muted, marginTop: 4}}>
-          {HEADER.sub}
-        </div>
-      </div>
+      <Img src={staticFile('smme_logo.png')} style={{height: 104, display: 'block'}} />
     </div>
   );
 };
@@ -134,6 +129,17 @@ export const ProgressLine: React.FC<{y: number; start?: number}> = ({y, start = 
           background: `linear-gradient(90deg, ${C.orange}, ${C.blue})`,
         }}
       />
+    </div>
+  );
+};
+
+// Contact strip from the brand template, sliding up once at the start and then staying put.
+export const Footer: React.FC = () => {
+  const frame = useCurrentFrame();
+  const p = interpolate(frame, [6, 24], [0, 1], {...clamp, easing: Easing.out(Easing.cubic)});
+  return (
+    <div style={{position: 'absolute', left: 0, bottom: 0, width: WIDTH, height: FOOTER_H, transform: `translateY(${(1 - p) * FOOTER_H}px)`}}>
+      <Img src={staticFile('footer.png')} style={{width: WIDTH, height: FOOTER_H, display: 'block'}} />
     </div>
   );
 };

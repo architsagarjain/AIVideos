@@ -3,6 +3,7 @@ import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
 import {C, CARD, TOTAL_FRAMES, photo} from './theme';
 import {CardCaption, CardShot, EndCard, InfoScene, LogoIntro, PhotoSection, ThankYou, TitleScene, Triptych} from './components/Scenes';
 import {Flash, InType, OutType, Shot, ShutterWipe, SwooshWipe} from './components/Transitions';
+import {Footer} from './components/Photo';
 
 type Enter = InType | 'swoosh' | 'shutter' | 'flash';
 type SectionDef = {
@@ -38,20 +39,21 @@ const FLOOR_CAPTIONS: CardCaption[] = [
 
 const VISITORS: CardShot[] = [
   {at: 0, enter: 'cut', T: 0, pic: {n: photo(8), pan: [35, 60], fy: 50}},
-  {at: 75, enter: 'slice', T: 16, pic: {n: photo(12), fx: 50, fy: 50}},
-  {at: 150, enter: 'whip', T: 14, pic: {n: photo(17), pan: [60, 35], fy: 50}},
-  {at: 225, enter: 'zoom', T: 14, pic: {n: photo(19), fx: 50, fy: 40}},
-  {at: 300, enter: 'push', T: 16, pic: {n: photo(18), pan: [35, 60], fy: 50}},
+  {at: 120, enter: 'slice', T: 16, pic: {n: photo(12), fx: 50, fy: 50}},
+  {at: 180, enter: 'whip', T: 14, pic: {n: photo(17), pan: [60, 35], fy: 50}},
+  {at: 240, enter: 'zoom', T: 14, pic: {n: photo(19), fx: 50, fy: 40}},
+  {at: 360, enter: 'push', T: 16, pic: {n: photo(18), pan: [35, 60], fy: 50, zoom: [1.04, 1.18]}},
 ];
 const VISITOR_CAPTIONS: CardCaption[] = [
-  {from: 8, to: 190, label: 'Conversations', text: 'Connecting with the steel industry', accent: {steel: C.orange}},
-  {from: 196, to: 384, label: 'Visitors & partners', text: 'Great discussions at Hall B', accent: {Hall: C.blue, B: C.blue}},
+  {from: 8, to: 232, label: 'Conversations', text: 'Connecting with the steel industry', accent: {steel: C.orange}},
+  {from: 244, to: 472, label: 'Visitors & partners', text: 'Great discussions at Hall B', accent: {Hall: C.blue, B: C.blue}},
 ];
 
 const inner = (shots: CardShot[]) => shots.slice(1).map((s) => ({at: s.at, T: s.T}));
 
-// Music starts on its first note; 120 BPM, so a beat is 15 frames.
-// The track breaks down from ~990 and drops at 1230: THANK YOU lands on the drop.
+// "Motivating Mornings" (120 BPM, a beat is 15 frames), trimmed so its first beat is frame 0.
+// Soft intro until 360, where the full band enters; new 8-bar phrases start at 840 and 1320,
+// with a riser from ~1255 into 1320, where THANK YOU lands.
 const SECTIONS: SectionDef[] = [
   {cut: 0, enter: 'cut', T: 0, el: () => <LogoIntro />},
   {cut: 120, enter: 'swoosh', T: 28, el: () => <TitleScene />},
@@ -67,8 +69,8 @@ const SECTIONS: SectionDef[] = [
     innerCuts: inner(FLOOR),
   },
   {cut: 840, enter: 'swoosh', T: 28, el: (lead) => <PhotoSection shots={VISITORS} captions={VISITOR_CAPTIONS} lead={lead} />, innerCuts: inner(VISITORS)},
-  {cut: 1230, enter: 'flash', T: 14, el: () => <ThankYou />},
-  {cut: 1380, enter: 'iris', T: 22, el: () => <EndCard />},
+  {cut: 1320, enter: 'flash', T: 14, el: () => <ThankYou />},
+  {cut: 1440, enter: 'iris', T: 22, el: () => <EndCard />},
 ];
 
 const isCover = (e: Enter) => e === 'swoosh' || e === 'shutter';
@@ -79,7 +81,7 @@ const outType = (e: Enter): OutType =>
 
 const WHOOSH_PEAK = 11; // frames into whoosh.wav where it is loudest
 const SHORT_PEAK = 6;
-const BOOMS = [14, 360, 600, 1230, 1380];
+const BOOMS = [14, 360, 600, 1320, 1440];
 
 export const SpeedOControls: React.FC = () => {
   const whooshes: {f: number; short: boolean}[] = [];
@@ -115,9 +117,11 @@ export const SpeedOControls: React.FC = () => {
         </Sequence>
       ))}
 
+      <Footer />
+
       <Audio
-        src={staticFile('audio/impact_allegretto.mp3')}
-        volume={(f) => interpolate(f, [0, 4, TOTAL_FRAMES - 80, TOTAL_FRAMES - 4], [0, 0.8, 0.8, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+        src={staticFile('audio/motivating_mornings.mp3')}
+        volume={(f) => interpolate(f, [0, 4, TOTAL_FRAMES - 75, TOTAL_FRAMES - 4], [0, 0.7, 0.7, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
       />
       {whooshes.map(({f, short}) => (
         <Sequence key={`sfx${f}`} from={f - (short ? SHORT_PEAK : WHOOSH_PEAK)} durationInFrames={30} name="whoosh">

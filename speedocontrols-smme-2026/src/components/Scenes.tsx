@@ -1,6 +1,6 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
-import {C, CARD, FONT_DISPLAY, FONT_TEXT, HEIGHT, photo} from '../theme';
+import {C, CARD, FONT_DISPLAY, FONT_TEXT, FOOTER_H, SAFE_BOTTOM, photo} from '../theme';
 import {Card, Header, KenBurns, Page, Pic, ProgressLine} from './Photo';
 import {Caption, Label, Pin, RevealWords} from './Text';
 import {InType, OutType, Shot} from './Transitions';
@@ -48,7 +48,7 @@ export const LogoIntro: React.FC = () => {
   return (
     <Page>
       <Streaks />
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', transform: `scale(${drift})`}}>
+      <AbsoluteFill style={{bottom: FOOTER_H, height: 'auto', alignItems: 'center', justifyContent: 'center', transform: `scale(${drift})`}}>
         <div
           style={{
             width: 900,
@@ -94,7 +94,7 @@ export const TitleScene: React.FC = () => {
           International Steel, Metallurgy &amp; Material Exhibition &amp; Conference
         </div>
       </div>
-      <Card x={CARD.x} y={590} w={CARD.w} h={720} style={{transform: `translateY(${(1 - card) * 760}px)`}}>
+      <Card x={CARD.x} y={590} w={CARD.w} h={SAFE_BOTTOM - 590} style={{transform: `translateY(${(1 - card) * 760}px)`}}>
         <KenBurns pic={{n: photo(2), fx: 55, fy: 45, zoom: [1.14, 1.03]}} />
       </Card>
     </Page>
@@ -176,7 +176,7 @@ export const InfoScene: React.FC = () => {
         <InfoCard icon={<Pin size={44} color={C.orange} />} label="VENUE · NEW TOWN, KOLKATA" value="Biswa Bangla Exhibition Center" delay={10} />
         <InfoCard icon={<StallIcon color={C.white} />} label="FIND US AT" value="Hall B · Stall No. 113" delay={16} strong />
       </div>
-      <Card x={CARD.x} y={640} w={CARD.w} h={670} style={{transform: `translateY(${(1 - card) * 720}px)`}}>
+      <Card x={CARD.x} y={640} w={CARD.w} h={SAFE_BOTTOM - 640} style={{transform: `translateY(${(1 - card) * 720}px)`}}>
         <KenBurns pic={{n: photo(3), fx: 50, fy: 50, zoom: [1.03, 1.12]}} />
       </Card>
     </Page>
@@ -238,7 +238,7 @@ export const Triptych: React.FC = () => {
   const gap = 16;
   const w = (CARD.w - gap * 2) / 3;
   const top = CARD.y;
-  const h = HEIGHT - top - 36;
+  const h = SAFE_BOTTOM - top;
   const lines = ['PRECISION.', 'CONTROL.', 'RELIABILITY.'];
   return (
     <Page>
@@ -308,7 +308,7 @@ export const ThankYou: React.FC = () => {
   const top = 470;
   const gap = 20;
   const tw = (CARD.w - gap) / 2;
-  const th = (HEIGHT - top - 40 - gap) / 2;
+  const th = (SAFE_BOTTOM - top - gap) / 2;
   const punch = spring({frame, fps, config: {damping: 9, stiffness: 180}});
   return (
     <Page>
@@ -349,7 +349,7 @@ export const EndCard: React.FC = () => {
   const tags = ['#SpeedOControls', '#SMME2026', '#CraneControls'];
   return (
     <Page>
-      <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center'}}>
+      <AbsoluteFill style={{bottom: FOOTER_H, height: 'auto', alignItems: 'center', justifyContent: 'center'}}>
         <div style={{width: 860, opacity: logo, transform: `scale(${0.85 + 0.15 * logo}) translateY(${(1 - logo) * 30}px)`}}>
           <Img src={staticFile('logo.png')} style={{width: '100%', display: 'block'}} />
         </div>
