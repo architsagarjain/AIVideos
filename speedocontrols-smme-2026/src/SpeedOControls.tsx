@@ -1,0 +1,137 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, interpolate, staticFile} from 'remotion';
+import {C, CARD, TOTAL_FRAMES, photo} from './theme';
+import {CardCaption, CardShot, EndCard, InfoScene, LogoIntro, PhotoSection, ThankYou, TitleScene, Triptych} from './components/Scenes';
+import {Flash, InType, OutType, Shot, ShutterWipe, SwooshWipe} from './components/Transitions';
+
+type Enter = InType | 'swoosh' | 'shutter' | 'flash';
+type SectionDef = {
+  cut: number;
+  enter: Enter;
+  T: number;
+  el: (lead: number) => React.ReactNode;
+  origin?: [number, number];
+  // Shot cuts inside the section's photo card (relative to the section cut) — for sound effects.
+  innerCuts?: {at: number; T: number}[];
+};
+
+const BOOTH: CardShot[] = [
+  {at: 0, enter: 'cut', T: 0, pic: {n: photo(6), pan: [40, 60], fy: 50}},
+  {at: 60, enter: 'whip', T: 14, pic: {n: photo(4), pan: [60, 40], fy: 50}},
+  {at: 120, enter: 'zoom', T: 14, pic: {n: photo(14), pan: [35, 60], fy: 50}},
+  {at: 180, enter: 'iris', T: 18, pic: {n: photo(11), fx: 45, fy: 50, zoom: [1.12, 1.03]}},
+];
+const BOOTH_CAPTIONS: CardCaption[] = [
+  {from: 8, to: 116, label: 'Our stall · Hall B', text: 'Crane control solutions on display', accent: {crane: C.orange, Crane: C.orange}},
+  {from: 124, to: 238, label: 'Biswa Bangla, New Town', text: 'Showcasing our range to the steel industry', accent: {steel: C.blue}},
+];
+
+const FLOOR: CardShot[] = [
+  {at: 0, enter: 'cut', T: 0, pic: {n: photo(15), pan: [55, 35], fy: 55}},
+  {at: 30, enter: 'whip', T: 10, pic: {n: photo(5), fx: 55, fy: 50}},
+  {at: 60, enter: 'zoom', T: 10, pic: {n: photo(1), fx: 40, fy: 50}},
+  {at: 90, enter: 'slice', T: 10, pic: {n: photo(16), pan: [30, 55], fy: 50}},
+];
+const FLOOR_CAPTIONS: CardCaption[] = [
+  {from: 8, to: 120, label: 'On the floor', text: 'Up close with our product range', accent: {product: C.orange}},
+];
+
+const VISITORS: CardShot[] = [
+  {at: 0, enter: 'cut', T: 0, pic: {n: photo(8), pan: [35, 60], fy: 50}},
+  {at: 75, enter: 'slice', T: 16, pic: {n: photo(12), fx: 50, fy: 50}},
+  {at: 150, enter: 'whip', T: 14, pic: {n: photo(17), pan: [60, 35], fy: 50}},
+  {at: 225, enter: 'zoom', T: 14, pic: {n: photo(19), fx: 50, fy: 40}},
+  {at: 300, enter: 'push', T: 16, pic: {n: photo(18), pan: [35, 60], fy: 50}},
+];
+const VISITOR_CAPTIONS: CardCaption[] = [
+  {from: 8, to: 190, label: 'Conversations', text: 'Connecting with the steel industry', accent: {steel: C.orange}},
+  {from: 196, to: 384, label: 'Visitors & partners', text: 'Great discussions at Hall B', accent: {Hall: C.blue, B: C.blue}},
+];
+
+const inner = (shots: CardShot[]) => shots.slice(1).map((s) => ({at: s.at, T: s.T}));
+
+// Music starts on its first note; 120 BPM, so a beat is 15 frames.
+// The track breaks down from ~990 and drops at 1230: THANK YOU lands on the drop.
+const SECTIONS: SectionDef[] = [
+  {cut: 0, enter: 'cut', T: 0, el: () => <LogoIntro />},
+  {cut: 120, enter: 'swoosh', T: 28, el: () => <TitleScene />},
+  {cut: 240, enter: 'slice', T: 16, el: () => <InfoScene />},
+  {cut: 360, enter: 'shutter', T: 24, el: () => <PhotoSection shots={BOOTH} captions={BOOTH_CAPTIONS} />, innerCuts: inner(BOOTH)},
+  {cut: 600, enter: 'flash', T: 14, el: () => <Triptych />},
+  {
+    cut: 720,
+    enter: 'iris',
+    T: 16,
+    origin: [CARD.x + CARD.w / 2, CARD.y + 400],
+    el: (lead) => <PhotoSection shots={FLOOR} captions={FLOOR_CAPTIONS} lead={lead} />,
+    innerCuts: inner(FLOOR),
+  },
+  {cut: 840, enter: 'swoosh', T: 28, el: (lead) => <PhotoSection shots={VISITORS} captions={VISITOR_CAPTIONS} lead={lead} />, innerCuts: inner(VISITORS)},
+  {cut: 1230, enter: 'flash', T: 14, el: () => <ThankYou />},
+  {cut: 1380, enter: 'iris', T: 22, el: () => <EndCard />},
+];
+
+const isCover = (e: Enter) => e === 'swoosh' || e === 'shutter';
+const leadOf = (s: SectionDef) => (isCover(s.enter) ? 0 : Math.floor(s.T / 2));
+const inType = (e: Enter): InType => (e === 'flash' ? 'zoom' : isCover(e) ? 'cut' : e);
+const outType = (e: Enter): OutType =>
+  e === 'whip' || e === 'zoom' || e === 'push' ? e : e === 'flash' ? 'zoom' : 'none';
+
+const WHOOSH_PEAK = 11; // frames into whoosh.wav where it is loudest
+const SHORT_PEAK = 6;
+const BOOMS = [14, 360, 600, 1230, 1380];
+
+export const SpeedOControls: React.FC = () => {
+  const whooshes: {f: number; short: boolean}[] = [];
+  for (const s of SECTIONS.slice(1)) {
+    whooshes.push({f: s.cut, short: false});
+    for (const c of s.innerCuts ?? []) whooshes.push({f: s.cut + c.at, short: c.T <= 10});
+  }
+  return (
+    <AbsoluteFill style={{backgroundColor: C.light}}>
+      {SECTIONS.map((s, i) => {
+        const next = SECTIONS[i + 1];
+        const lead = leadOf(s);
+        const from = s.cut - lead;
+        const end = next ? next.cut + (isCover(next.enter) ? 0 : Math.ceil(next.T / 2)) : TOTAL_FRAMES;
+        return (
+          <Sequence key={i} from={from} durationInFrames={end - from} name={`Section @${s.cut}`}>
+            <Shot
+              enter={inType(s.enter)}
+              enterT={isCover(s.enter) ? 0 : s.T}
+              exit={next ? outType(next.enter) : 'none'}
+              exitT={next && !isCover(next.enter) ? next.T : 0}
+              origin={s.origin}
+            >
+              {s.el(lead)}
+            </Shot>
+          </Sequence>
+        );
+      })}
+
+      {SECTIONS.filter((s) => isCover(s.enter) || s.enter === 'flash').map((s) => (
+        <Sequence key={`ov${s.cut}`} from={s.cut - Math.floor(s.T / 2)} durationInFrames={s.T + 12} name={`${s.enter} @${s.cut}`}>
+          {s.enter === 'swoosh' ? <SwooshWipe T={s.T} /> : s.enter === 'shutter' ? <ShutterWipe T={s.T} /> : <Flash T={s.T} />}
+        </Sequence>
+      ))}
+
+      <Audio
+        src={staticFile('audio/impact_allegretto.mp3')}
+        volume={(f) => interpolate(f, [0, 4, TOTAL_FRAMES - 80, TOTAL_FRAMES - 4], [0, 0.8, 0.8, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})}
+      />
+      {whooshes.map(({f, short}) => (
+        <Sequence key={`sfx${f}`} from={f - (short ? SHORT_PEAK : WHOOSH_PEAK)} durationInFrames={30} name="whoosh">
+          <Audio src={staticFile(short ? 'audio/whoosh_short.wav' : 'audio/whoosh.wav')} volume={short ? 0.16 : 0.26} />
+        </Sequence>
+      ))}
+      <Sequence from={4} durationInFrames={30} name="intro whoosh">
+        <Audio src={staticFile('audio/whoosh.wav')} volume={0.22} />
+      </Sequence>
+      {BOOMS.map((f) => (
+        <Sequence key={`boom${f}`} from={f} durationInFrames={66} name="boom">
+          <Audio src={staticFile('audio/boom.wav')} volume={0.32} />
+        </Sequence>
+      ))}
+    </AbsoluteFill>
+  );
+};
