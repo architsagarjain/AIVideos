@@ -301,7 +301,7 @@ export const ThankYou: React.FC = () => {
   const {fps} = useVideoConfig();
   const tiles: Pic[] = [
     {n: photo(16), fx: 50, fy: 55},
-    {n: photo(21), fx: 50, fy: 45},
+    {n: photo(18), fx: 50, fy: 55},
     {n: photo(12), fx: 50, fy: 58},
     {n: photo(17), fx: 50, fy: 55},
   ];

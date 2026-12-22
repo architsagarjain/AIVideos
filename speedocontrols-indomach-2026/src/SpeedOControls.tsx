@@ -48,9 +48,8 @@ const VISITOR_CAPTIONS: CardCaption[] = [
 ];
 
 const APPRECIATION: CardShot[] = [
-  {at: 0, enter: 'cut', T: 0, pic: {n: photo(21), pan: [38, 62], fy: 45}},
-  {at: 120, enter: 'push', T: 16, pic: {n: photo(22), fx: 40, fy: 35, zoom: [1.04, 1.16]}},
-  {at: 180, enter: 'zoom', T: 14, pic: {n: photo(20), fx: 50, fy: 45}},
+  {at: 0, enter: 'cut', T: 0, pic: {n: photo(23), fx: 55, fy: 45, zoom: [1.04, 1.16]}},
+  {at: 120, enter: 'push', T: 16, pic: {n: photo(22), fx: 40, fy: 38, zoom: [1.04, 1.16]}},
 ];
 const APPRECIATION_CAPTIONS: CardCaption[] = [
   {from: 8, to: 232, label: 'Token of appreciation', text: 'Honoured for our participation at IndoMach 2026', accent: {IndoMach: C.orange, '2026': C.orange}},
