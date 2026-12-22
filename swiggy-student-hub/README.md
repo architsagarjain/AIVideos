@@ -4,16 +4,13 @@
 
 **An interactive, end-to-end mobile web prototype re-imagining Swiggy for gated Indian university campuses (BITS Pilani pilot).**
 
-[![Live Prototype](https://img.shields.io/badge/Live_Demo-GitHub_Pages-FC8019?style=for-the-badge&logo=githubpages&logoColor=white)](https://sr1kar2006.github.io/swiggy-student-hub/)
 [![React](https://img.shields.io/badge/React-18.3-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Framer Motion](https://img.shields.io/badge/Framer_Motion-11.18-0055FF?style=for-the-badge&logo=framer&logoColor=white)](https://www.framer.com/motion/)
 
 <br/>
 
-<a href="https://sr1kar2006.github.io/swiggy-student-hub/">
-  <img src="docs/screenshots/01-desktop-tour-start.png" alt="Swiggy Student Hub desktop interactive demo with guided walkthrough" width="880" />
-</a>
+<img src="docs/screenshots/01-desktop-tour-start.png" alt="Swiggy Student Hub desktop interactive demo with guided walkthrough" width="880" />
 
 *Desktop view pairs a centered interactive phone frame with a one-click **Guided Walkthrough** (`Play walkthrough`) on the left.*
 
@@ -171,7 +168,6 @@ Opening the prototype on a desktop viewport (`> 960px`) lets reviewers explore f
 ├── docs/screenshots/               # Verified prototype screenshots displayed in README
 ├── Swiggy_Final_Master_Document.pdf
 ├── Swiggy Food for Thought 2.0 - Idea Brief.pdf
-├── Swiggy Batch and Swiggy Campus Chapter.pdf
 └── prototype/
     ├── index.html
     ├── package.json                # React 18 + Framer Motion + Vite 6
@@ -230,7 +226,6 @@ $env:VITE_BASE="/swiggy-student-hub/"; npm run build
 Included at the repository root for full competition context:
 - [`Swiggy_Final_Master_Document.pdf`](Swiggy_Final_Master_Document.pdf) — Complete campus unit economics, batching guardrails, and product design spec
 - [`Swiggy Food for Thought 2.0 - Idea Brief.pdf`](Swiggy%20Food%20for%20Thought%202.0%20-%20Idea%20Brief.pdf) — Problem framing and competition brief
-- [`Swiggy Batch and Swiggy Campus Chapter.pdf`](Swiggy%20Batch%20and%20Swiggy%20Campus%20Chapter.pdf) — Deep dive into Batch decision logic and campus rollout
 
 <div align="center">
 

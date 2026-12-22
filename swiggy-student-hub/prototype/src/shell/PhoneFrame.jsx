@@ -4,7 +4,6 @@ import BottomNav from './BottomNav.jsx';
 import Toasts from './Toasts.jsx';
 import Navigator from './Navigator.jsx';
 import CoachOverlay from './CoachOverlay.jsx';
-import Watermark from './Watermark.jsx';
 import { useStore } from '../store/store.jsx';
 import Launch from '../intro/Launch.jsx';
 
@@ -50,7 +49,6 @@ export default function PhoneFrame() {
         phoneRef={phoneRef}
       />
       {launching && <Launch stageRef={stageRef} phoneRef={phoneRef} finish={setLaunching} />}
-      <Watermark launching={launching} />
     </div>
   );
 }

@@ -584,7 +584,7 @@ svg {
 @media (max-width: 460px) {
   :root {
     --status-h: max(10px, env(safe-area-inset-top, 0px));
-    --wm-h: 24px;
+    --wm-h: 0px;
   }
   body {
     background: #1c100a;
