@@ -9,5 +9,5 @@
 
 Render: `npm ci && REMOTION_BROWSER=<chrome-headless-shell> npm run render`
 
-Music: "Driving Ambition" by Ahjay Stelino (Mixkit Stock Music Free License, no credit needed),
+Music: "Driving Ambition" (Mixkit track 32, Mixkit Stock Music Free License, no credit needed),
 edited to 54 s so the track's lift lands on the 7 of 2027 (38.4 s) and it ends on its own ending.
