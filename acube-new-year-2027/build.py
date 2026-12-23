@@ -3,8 +3,8 @@ import cv2,numpy as np,subprocess,sys,os
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image,ImageDraw,ImageFont
 D=os.path.dirname(os.path.abspath(__file__)); os.chdir(D); cv2.setNumThreads(1)
-W,H,FPS,TOTAL=1080,1350,24,372
-CX,CY,CW,CH=30,128,1020,1122; K=CW/720; ROWS=CH/K       # the picture card inside the brand frame
+W,H,FPS,TOTAL=1080,1920,24,372
+CX,CY,CW,CH=30,206,1020,1514; K=CW/720; ROWS=CH/K       # the picture card inside the brand frame
 TAKE=278                                                 # last Flow frame before its own lettering starts
 SWAP,LIT=186,204                                         # output frames: cubes let go / sign lights (8.5 s, on the music's drop)
 ORANGE=(240,120,0); WARM=(255,247,230)
@@ -25,7 +25,7 @@ def load():
         F.append(x)
     G['F']=F; G['wall']=cv2.imread('assets/clean-wall.png').astype(np.float32); m=np.zeros((1280,720),np.uint8); m[0:240]=255; m[720:1000,:330]=255; m[250:900,640:]=255; m[250:1000,:55]=255; G['m']=m; G['M']={}
     p=np.zeros((1280,720),np.float32); cv2.fillPoly(p,[np.array([(60,238),(622,238),(622,322),(664,334),(668,470),(660,592),(606,604),(534,604),(526,690),(500,716),(470,742),(60,742)])],1.); G['hole']=cv2.GaussianBlur(p,(0,0),5)[...,None]
-    b=Image.open('assets/brand-frame.png').convert('RGB'); c=Image.new('RGB',(W,H),'white'); lg=b.crop((425,50,655,165)); c.paste(lg.resize((212,106),Image.LANCZOS),((W-212)//2,12)); c.paste(b.crop((0,1262,W,H)),(0,1262)); G['page']=np.asarray(c).astype(np.float32)
+    b=Image.open('assets/brand-frame.png').convert('RGB'); c=Image.new('RGB',(W,H),'white'); lg=b.crop((425,50,655,165)); c.paste(lg.resize((276,138),Image.LANCZOS),((W-276)//2,50)); c.paste(b.crop((0,1264,1080,1350)),(0,1738)); G['page']=np.asarray(c).astype(np.float32)
     a=Image.new('L',(CW*2,CH*2),0); ImageDraw.Draw(a).rounded_rectangle((0,0,CW*2-1,CH*2-1),44,fill=255); G['round']=np.asarray(a.resize((CW,CH),Image.LANCZOS)).astype(np.float32)[...,None]/255
     # one glass cube, cut from the opening shot, tints every flying cube
     s=F[0][497:545,290:338].astype(np.float32); yy,xx=np.mgrid[0:48,0:48]; al=np.clip((s[...,0]-120)/70,0,1); al=cv2.GaussianBlur(al,(0,0),.7); G['cube']=(s,al)
@@ -36,18 +36,18 @@ def load():
         if 55<q[0]<668 and all((q[0]-u)**2+(q[1]-v)**2>17**2 for u,v in P): P.append(q)
     G['P']=np.array(P,np.float32)
     # lettering, drawn at output size inside the card at zoom 1
-    f1=ImageFont.truetype('fonts/dosis-600.ttf',194); f2=ImageFont.truetype('fonts/poppins-500.ttf',39); f3=ImageFont.truetype('fonts/poppins-600.ttf',34); G['X']=100
+    f1=ImageFont.truetype('fonts/dosis-600.ttf',210); f2=ImageFont.truetype('fonts/poppins-500.ttf',41); f3=ImageFont.truetype('fonts/poppins-600.ttf',38); G['X']=92
     L=[]
-    for y,t in ((186,'Happy'),(378,'New Year')):
+    for y,t in ((478,'Happy'),(686,'New Year')):
         for i,ch in enumerate(t):
             if ch==' ': continue
             im=Image.new('L',(CW,CH),0); d=ImageDraw.Draw(im); x=G['X']+f1.getlength(t[:i+1])-f1.getlength(ch); d.text((x,y),ch,font=f1,fill=255,anchor='ls'); bb=im.getbbox(); L.append((np.asarray(im).astype(np.float32)/255,bb))
     G['L']=L; al=sum(l[0] for l in L).clip(0,1); ys,xs=np.nonzero(al>.6); k=r.choice(len(ys),len(P)); G['Q']=np.stack([xs[k],ys[k]],1).astype(np.float32)
     def lay(draw):
         im=Image.new('RGBA',(CW,CH),(0,0,0,0)); draw(ImageDraw.Draw(im)); return np.asarray(im).astype(np.float32)
-    G['s1']=lay(lambda d:(d.text((G['X']+6,452),"Here’s to Reaching",font=f2,fill=(255,255,255,255)),d.text((G['X']+6,502),'New Heights Together',font=f2,fill=(255,255,255,255))) and None)
-    w=f3.getlength('Boom Lift Rentals')
-    G['s2']=lay(lambda d:(d.rounded_rectangle((G['X']+6,574,G['X']+6+w+60,574+66),33,fill=ORANGE+(255,)),d.text((G['X']+36,574+33),'Boom Lift Rentals',font=f3,fill=(255,255,255,255),anchor='lm')) and None)
+    G['s1']=lay(lambda d:(d.text((G['X']+6,764),"Here’s to Reaching",font=f2,fill=(255,255,255,255)),d.text((G['X']+6,816),'New Heights Together',font=f2,fill=(255,255,255,255))) and None)
+    w=f3.getlength('Rent Today')
+    G['s2']=lay(lambda d:(d.rounded_rectangle((G['X']+6,890,G['X']+6+w+60,890+70),35,fill=ORANGE+(255,)),d.text((G['X']+36,890+35),'Rent Today',font=f3,fill=(255,255,255,255),anchor='lm')) and None)
     return G
 def motion(i):                                           # camera drift between the wall plate (last frame) and frame i
     if i not in G['M']:
@@ -63,7 +63,7 @@ def plate(i):
 def frame(f):
     load(); s=source(f); i=int(s); t=s-i; x=plate(i)
     if t>.02 and i+1<len(G['F']): x=x*(1-t)+plate(i+1)*t
-    top=236+(330-236)*ease(f/96)+4; z=1+.035*ease(seg(f,LIT,TOTAL)); r=ROWS/z; c=720/z; x0=(720-c)*.35; y0=top+(ROWS-r)*.45
+    top=2+58*ease(f/96); z=1+.035*ease(seg(f,LIT,TOTAL)); r=ROWS/z; c=720/z; x0=(720-c)*.35; y0=top+(ROWS-r)*.45
     T=np.float64([[CW/c,0,-x0*CW/c],[0,CH/r,-y0*CH/r]]); v=cv2.warpAffine(x,T,(CW,CH),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REPLICATE); v=v+(v-cv2.GaussianBlur(v,(0,0),1.6))*.45
     Z=np.float64([[z,0,-x0*z*K],[0,z,-(ROWS-r)*.45*K*z]])  # the same push-in for everything drawn on top
     warp=lambda a:cv2.warpAffine(a,Z,(CW,CH),flags=cv2.INTER_LINEAR)
@@ -75,7 +75,7 @@ def frame(f):
             p=ease(seg(f,LIT-6+n*.9,LIT+4+n*.9)); ink+=l*p
             for q in ((bb[0]*.72+bb[2]*.28),(bb[0]*.28+bb[2]*.72)):
                 col=l[:,int(q)]; e=np.nonzero(col>.5)[0]
-                if len(e) and bb[3]<230: cv2.line(rope,(int(q),0),(int(q),int(e[0])),float(p),1,cv2.LINE_AA)
+                if len(e) and bb[3]<560: cv2.line(rope,(int(q),0),(int(q),int(e[0])),float(p),1,cv2.LINE_AA)
         ink=warp(ink.clip(0,1)); rope=warp(rope)
         v=v*(1-rope[...,None]*.5)+np.float32([176,150,112])*rope[...,None]*.5
         g=sum(cv2.GaussianBlur(ink,(0,0),r)*a for r,a in ((6,.8),(20,.7),(60,.7)))*(1+.8*flash)
@@ -112,4 +112,4 @@ if __name__=='__main__':
             d=TOTAL/FPS; st=14.38-LIT/FPS
             subprocess.run(['ffmpeg','-v','error','-y','-i','out/picture.mkv','-ss',f'{st:.3f}','-i','assets/music-uplifting-bass.mp3','-i','assets/whoosh.wav','-filter_complex',
               f"[1:a]aresample=48000,volume='if(lt(t,{LIT/FPS-.05:.3f}),1.35,1)':eval=frame,afade=t=in:d=0.4,afade=t=out:st={d-1.4}:d=1.4[m];[2:a]aresample=48000,adelay={int((SWAP-4)/FPS*1000)}:all=1,volume=0.35[w];[m][w]amix=inputs=2:normalize=0:duration=first,volume=-0.9dB,alimiter=limit=0.8:level=false[a]",
-              '-map','0:v','-map','[a]','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-c:a','aac','-b:a','256k','-t',str(d),'-movflags','+faststart','export/acube-new-year-2027.mp4'],check=True)
+              '-map','0:v','-map','[a]','-c:v','libx264','-crf','17','-preset','medium','-pix_fmt','yuv420p','-colorspace','bt709','-c:a','aac','-b:a','256k','-t',str(d),'-movflags','+faststart','export/acube-new-year-2027-9x16.mp4'],check=True)

@@ -1,6 +1,6 @@
 # Acube New Year 2027 video
 
-4:5, 1080x1350, 15.5 seconds. Final file: `export/acube-new-year-2027.mp4`. Post caption: `CAPTION.md`.
+9:16, 1080x1920, 15.5 seconds. Final file: `export/acube-new-year-2027-9x16.mp4`. Post caption: `CAPTION.md`.
 
 - `assets/flow-video.mp4`: the clip made in Google Flow; `assets/brand-frame.png`: the client's logo and footer
 - `assets/clean-wall.png`: the hall's glass wall rebuilt without the clip's own lettering
