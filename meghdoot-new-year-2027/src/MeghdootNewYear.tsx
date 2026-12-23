@@ -16,16 +16,19 @@ const Opening: React.FC = () => (
   </Studio>
 );
 
+const lightBase = (h: number) => <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: h, background: `linear-gradient(to top, ${C.light} 0%, ${C.light} 46%, rgba(244,244,246,0) 100%)`}} />;
+
 // One beat, one detail, one word.
-const Cut: React.FC<{photo: string; a: View; b: View; word?: string}> = ({photo, a, b, word}) => {
+const Cut: React.FC<{photo: string; a: View; b: View; word: string; beats?: number; base?: number}> = ({photo, a, b, word, beats = 1, base}) => {
   const f = useCurrentFrame();
-  const p = f / BEAT;
+  const p = f / (BEAT * beats);
   return (
     <AbsoluteFill>
-      <DeepPhoto name={photo} view={lerp(a, b, 1 - Math.pow(1 - Math.min(1, p), 2))} />
-      {word && (
-        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', background: 'rgba(16,22,36,0.16)'}}>
-          <div style={{fontFamily: COND, fontWeight: 900, fontSize: word.length > 3 ? 455 : 560, lineHeight: 0.8, letterSpacing: '-0.02em', color: C.white, textShadow: '0 20px 70px rgba(10,14,24,0.45)', transform: `scale(${mix(1.14, 1, out(Math.min(1, f / 9)))}, ${1.25 * mix(1.14, 1, out(Math.min(1, f / 9)))})`}}>{word}</div>
+      <DeepPhoto name={photo} view={lerp(a, b, beats > 1 ? io(p) : 1 - Math.pow(1 - p, 2))} />
+      {base && lightBase(base)}
+      {f < BEAT && (
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', background: base ? undefined : 'rgba(16,22,36,0.16)'}}>
+          <div style={{fontFamily: COND, fontWeight: 900, fontSize: word.length > 3 ? 440 : 560, lineHeight: 0.8, letterSpacing: '-0.02em', color: C.white, textShadow: '0 20px 70px rgba(10,14,24,0.45)', transform: `scale(${mix(1.05, 1, out(Math.min(1, f / 9)))}, ${1.25 * mix(1.05, 1, out(Math.min(1, f / 9)))})`}}>{word}</div>
         </AbsoluteFill>
       )}
     </AbsoluteFill>
@@ -33,16 +36,15 @@ const Cut: React.FC<{photo: string; a: View; b: View; word?: string}> = ({photo,
 };
 const Details: React.FC = () => (
   <>
-    <Sequence durationInFrames={BEAT}><Cut photo="wheel" a={{x: 0.42, y: 0.66, h: 0.62, ox: -0.02}} b={{x: 0.44, y: 0.7, h: 0.5, ox: 0.02}} word="IN" /></Sequence>
-    <Sequence from={BEAT} durationInFrames={BEAT}><Cut photo="lattice" a={{x: 0.5, y: 0.35, h: 0.5, oy: -0.02}} b={{x: 0.46, y: 0.28, h: 0.62, oy: 0.02}} word="ONE" /></Sequence>
-    <Sequence from={2 * BEAT} durationInFrames={BEAT}><Cut photo="drone" a={{x: 0.56, y: 0.44, h: 0.84, ox: -0.015}} b={{x: 0.55, y: 0.4, h: 0.68, ox: 0.015}} word="WORD" /></Sequence>
-    <Sequence from={3 * BEAT} durationInFrames={BEAT}><Cut photo="crew" a={{x: 0.52, y: 0.55, h: 0.62}} b={{x: 0.52, y: 0.55, h: 0.36}} /></Sequence>
+    <Sequence durationInFrames={BEAT}><Cut photo="eicher" a={{x: 0.49, y: 0.48, h: 0.94, ox: -0.012}} b={{x: 0.488, y: 0.46, h: 0.88, ox: 0.012}} word="IN" /></Sequence>
+    <Sequence from={BEAT} durationInFrames={BEAT}><Cut photo="drone" a={{x: 0.5, y: 0.4925, h: 0.985, ox: -0.004}} b={{x: 0.5, y: 0.4925, h: 0.97, ox: 0.004}} word="ONE" base={190} /></Sequence>
+    <Sequence from={2 * BEAT} durationInFrames={2 * BEAT}><Cut photo="crew" a={{x: 0.5, y: 0.55, h: 0.86}} b={{x: 0.52, y: 0.55, h: 0.36}} word="WORD" beats={2} /></Sequence>
   </>
 );
 
 const Breakthrough: React.FC = () => (
   <Studio>
-    <Three build={breakthrough} cuts={['boom']} samples={(t) => (t < 5 || (t > 16 && t < 25) || (t > 38 && t < 52) ? 8 : 1)} />
+    <Three build={breakthrough} cuts={['spider']} samples={(t) => (t < 5 || (t > 16 && t < 25) || (t > 38 && t < 52) ? 8 : 1)} />
   </Studio>
 );
 
@@ -53,7 +55,7 @@ const Numbers: React.FC = () => {
   const s = f - 4 * BAR;
   return (
     <Studio>
-      <Three build={numbers} cuts={['jlg', 'sany', 'green', 'jlg2', 'truck']} samples={numbersBlur} />
+      <Three build={numbers} cuts={['jlg', 'sany', 'green', 'eicher', 'tata', 'truck']} samples={numbersBlur} />
       {cap.map((c, i) => (
         <Sequence key={c} from={i * BAR} durationInFrames={BAR} layout="none"><At y={1200}><Line text={c} at={8} until={BAR - 5} size={76} /></At></Sequence>
       ))}
@@ -75,19 +77,17 @@ const Airport: React.FC = () => {
   const r = seg(f, 20, 64, io);
   return (
     <Studio>
-      <DeepPhoto name="airport" view={lerp({x: 0.5, y: 0.53, h: 0.925, ox: -0.035, oy: 0.012}, {x: 0.49, y: 0.52, h: 0.84, ox: 0.035, oy: -0.012}, f / 160)} focus={0.55} reveal={r >= 1 ? 1 : r} revealAt={[0.42, 0.85]} />
-      <div style={{position: 'absolute', left: 490, top: 560, width: 700, height: 520, background: 'radial-gradient(closest-side, rgba(12,18,30,0.5), rgba(12,18,30,0))', opacity: seg(f, 58, 80)}} />
-      <At y={660} x={590} r={30}>
+      <DeepPhoto name="airport" view={lerp({x: 0.5, y: 0.5, h: 0.93, ox: -0.02, oy: 0.008}, {x: 0.5, y: 0.5, h: 0.9, ox: 0.02, oy: -0.008}, f / 160)} fadeTop={0.26} focus={0.55} reveal={r >= 1 ? 1 : r} revealAt={[0.42, 0.85]} />
+      <div style={{position: 'absolute', left: 490, top: 470, width: 700, height: 520, background: 'radial-gradient(closest-side, rgba(12,18,30,0.5), rgba(12,18,30,0))', opacity: seg(f, 58, 80)}} />
+      <At y={560} x={590} r={30}>
         <Line text="Our proudest moment." at={62} size={48} weight={500} color={C.white} align="left" shadow />
         <div style={{height: 18}} />
         <Line text="Hired again at Navi Mumbai Airport." at={74} size={82} color={C.white} align="left" shadow />
       </At>
-      {r >= 0.9 && <Logo white />}
+      <div style={{opacity: seg(f, 40, 60)}}><Logo /></div>
     </Studio>
   );
 };
-
-const lightBase = (h: number) => <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: h, background: `linear-gradient(to top, ${C.light} 0%, ${C.light} 46%, rgba(244,244,246,0) 100%)`}} />;
 
 const Jamnagar: React.FC = () => {
   const f = useCurrentFrame();

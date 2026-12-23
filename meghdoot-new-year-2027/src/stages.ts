@@ -42,11 +42,11 @@ export const opening: Build = ({scene, camera, font, paint, key}) => {
 
 // --- the word, and the boom that comes through it
 export const breakthrough: Build = ({scene, camera, font, paint, key, cut}) => {
-  const top = type3D(font, 'BREAK', 2.62, 1.22, 0.32, paint(C.orange));
-  const bot = type3D(font, 'THROUGH', 2.62, 0.98, 0.32, paint(C.blue));
-  top.position.set(0, 1.62, 0);
-  bot.position.set(0, 0.54, 0);
-  const boom = cut('boom', 4.0);
+  const top = type3D(font, 'BREAK', 2.55, 1.06, 0.32, paint(C.orange));
+  const bot = type3D(font, 'THROUGH', 2.55, 0.86, 0.32, paint(C.blue));
+  top.position.set(0, 1.4, 0);
+  bot.position.set(0, 0.46, 0);
+  const boom = cut('spider', 3.45);
   scene.add(top, bot, boom);
   light(key, 0, 1.4);
   return (t) => {
@@ -56,7 +56,7 @@ export const breakthrough: Build = ({scene, camera, font, paint, key, cut}) => {
     bot.position.z = mix(4.6, 0, b);
     bot.visible = t > 16;
     const rise = seg(t, 38, 74, out);
-    boom.position.set(0.12, mix(-5.0, -0.78, rise), -0.45);
+    boom.position.set(0.05, mix(-4.6, -0.48, rise), -0.45);
     // each letter is knocked as the boom passes, then settles
     [...top.children].forEach((l, i) => {
       const d = t - 47 - Math.abs(i - 2) * 1.5;
@@ -72,7 +72,7 @@ export const breakthrough: Build = ({scene, camera, font, paint, key, cut}) => {
     });
     const s = shake(t, 2, 0.05) + shake(t, 22, 0.05) + shake(t, 44, 0.045);
     const p = t / 160;
-    camera.position.set(mix(-0.55, 0.5, io(Math.min(1, p))) + s, 1.3 + s, 7.35 - p * 0.75);
+    camera.position.set(mix(-0.4, 0.35, io(Math.min(1, p))) + s, 1.3 + s, 7.35 - p * 0.4);
     camera.lookAt(s * 0.5, 1.28, -0.2);
   };
 };
@@ -89,16 +89,16 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
   };
   add(0, type3D(font, '292', 2.66, 1.62, 0.34, blue), 0, 1.36, -0.95);
   add(1, type3D(font, '+38', 2.62, 1.62, 0.34, orange), 0, 1.3, -0.95);
-  add(2, type3D(font, '26', 2.3, 1.78, 0.34, blue), 0, 1.14, -0.95);
-  add(3, type3D(font, '2×', 2.35, 1.85, 0.34, blue), 0, 1.06, -0.95);
+  add(2, type3D(font, '26', 2.3, 1.95, 0.34, blue), 0, 0.98, -0.95);
+  add(3, type3D(font, '2×', 2.4, 1.62, 0.34, blue), 0, 1.34, -0.95);
   add(4, type3D(font, '9', 1.34, 2.15, 0.34, orange), 0.66, 0.74, -0.95);
   const jlg = add(0, cut('jlg', 1.8), 0, 0, 0.35);
-  const sany = add(1, cut('sany', 2.62), 0, -0.06, 0.35);
-  const green = add(2, cut('green', 1.6), 0.12, -0.06, 0.35);
-  const j2 = add(3, cut('jlg2', 1.2), 0, 0, 0.3);
-  const j1 = add(3, cut('jlg2', 1.3), 0, 0, 0.6);
+  const sany = add(1, cut('sany', 2.5), 0, -0.06, 0.35);
+  const green = add(2, cut('green', 1.14), 0, -0.02, 0.35);
+  const j2 = add(3, cut('tata', 0.8), 0, 0, 0.3);
+  const j1 = add(3, cut('eicher', 0.98), 0, 0, 0.6);
   j2.renderOrder = 9;
-  const truck = add(4, cut('truck', 0.9), 0, -0.08, 0.6);
+  const truck = add(4, cut('truck', 0.8), 0, -0.04, 0.6);
   return (t) => {
     let x = 0;
     for (let k = 1; k < 5; k++) x += GAP * seg(t, k * BAR - 13, k * BAR + 11, inOut);
@@ -106,18 +106,19 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
     const u = t - i * BAR; // time inside this bar
     const p = u / BAR;
     light(key, i * GAP, 1.3);
-    camera.position.set(x + mix(-0.3, 0.3, p), 1.3 + shake(t, 1, 0.05), 7.25 - 0.7 * p);
+    camera.position.set(x + mix(-0.12, 0.12, p), 1.3 + shake(t, 1, 0.05), 7.45 - 0.45 * p);
     camera.lookAt(x, 1.2, -0.3);
     jlg.position.y = -0.1;
     jlg.position.x = mix(0.5, -0.12, seg(t, -6, 26));
     sany.position.x = GAP + mix(0.5, 0.02, seg(t, BAR - 8, BAR + 26));
-    green.position.x = 2 * GAP + mix(0.75, 0.14, seg(t, 2 * BAR - 8, 2 * BAR + 26));
+    green.position.x = 2 * GAP + mix(0.75, 0.0, seg(t, 2 * BAR - 8, 2 * BAR + 26));
     // growth, literally doubled: a second machine rolls out from behind the first
     const d = seg(t, 3 * BAR + 14, 3 * BAR + 40, inOut);
-    j1.position.set(3 * GAP + mix(0, -0.2, d), mix(0.12, -0.04, d), 0.6);
-    j2.position.set(3 * GAP + mix(0, 0.3, d), mix(0.12, 0.5, d), 0.3);
+    j1.position.set(3 * GAP + mix(0.1, -0.48, d), mix(0.1, -0.1, d), 0.6);
+    j2.position.set(3 * GAP + mix(0.1, 0.44, d), mix(0.2, 0.74, d), 0.3);
+    j2.visible = d > 0.02;
     truck.visible = t > 4 * BAR + 3;
-    truck.position.x = 4 * GAP + mix(-3.0, 0.02, seg(t, 4 * BAR + 3, 4 * BAR + 48, out));
+    truck.position.x = 4 * GAP + mix(-3.0, 0.0, seg(t, 4 * BAR + 3, 4 * BAR + 48, out));
   };
 };
 export const numbersBlur = (t: number) => ([1, 2, 3, 4].some((k) => t > k * BAR - 10 && t < k * BAR + 6) ? 16 : 1);
@@ -195,9 +196,9 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
   const H = hook(paint);
   scene.add(H.g);
   light(key, 0, 1.4);
-  const sany = cut('sany', 3.25);
-  const spider = cut('spider', 3.35);
-  const team = cut('team', 0.98);
+  const sany = cut('sany', 3.1);
+  const spider = cut('spider', 3.2);
+  const team = cut('team', 0.94);
   sany.renderOrder = spider.renderOrder = 8;
   scene.add(sany, spider, team);
   const N = 260;
@@ -231,12 +232,12 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
     H.slings.visible = k < 2;
     // everyone arrives on the hit
     const e = seg(k, 0, 24);
-    sany.position.set(mix(-4.2, -0.62, e), -0.12, -1.02);
-    spider.position.set(mix(4.2, 0.98, e), -0.12, -1.0);
-    team.position.set(mix(0.15, 0, k / 160), mix(-2.6, -0.58, seg(k, 2, 26)), 1.25);
+    sany.position.set(mix(-4.2, -0.5, e), -0.12, -1.02);
+    spider.position.set(mix(4.2, 0.84, e), -0.12, -1.0);
+    team.position.set(mix(0.15, 0, k / 160), mix(-2.6, -0.4, seg(k, 2, 26)), 1.25);
     const s = shake(t, HIT, 0.07);
     const back = seg(k, 0, 30);
-    camera.position.set(mix(0.25, -0.1, Math.min(1, t / HIT)) * (1 - back) + mix(-0.2, 0.2, Math.max(0, k) / 160) * back + s, mix(1.62, 1.68, back) + s, mix(7.4 - t * 0.004, 9.4 - Math.max(0, k) * 0.0035, back));
+    camera.position.set(mix(0.25, -0.1, Math.min(1, t / HIT)) * (1 - back) + mix(-0.08, 0.08, Math.max(0, k) / 160) * back + s, mix(1.62, 1.68, back) + s, mix(7.4 - t * 0.004, 9.4 - Math.max(0, k) * 0.0035, back));
     camera.lookAt(0, mix(1.42, 1.58, back), -0.4);
     conf.visible = k > 0;
     for (let i = 0; i < N; i++) {
@@ -254,7 +255,7 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
 export const finaleBlur = (t: number) => ((t > 24 && t < 52) || (t > HIT && t < HIT + 9) ? 9 : 1);
 
 export const endStage: Build = ({scene, camera, key, cut}) => {
-  const j = cut('jlg', 2.35);
+  const j = cut('jlg', 2.25);
   scene.add(j);
   light(key, 0, 1);
   return (t) => {

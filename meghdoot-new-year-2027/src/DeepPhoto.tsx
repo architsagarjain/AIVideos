@@ -4,7 +4,7 @@ import {HEIGHT, WIDTH} from './theme';
 
 // A photo with depth: a depth map drives per-pixel parallax, so the camera appears to move through it.
 const VS = 'attribute vec2 a;varying vec2 p;void main(){p=a*.5+.5;gl_Position=vec4(a,0.,1.);}';
-const FS = `precision highp float;varying vec2 p;uniform sampler2D img,dep;uniform vec2 c,v,o;uniform float focus,rev,asp;uniform vec2 rc;
+const FS = `precision highp float;varying vec2 p;uniform sampler2D img,dep;uniform vec2 c,v,o;uniform float focus,rev,fade;uniform vec2 rc;
 float D(vec2 u){return texture2D(dep,u).b;}
 void main(){
   vec2 q=vec2(p.x,1.-p.y);vec2 u=c+(q-.5)*v;
@@ -14,7 +14,8 @@ void main(){
   vec2 s=u+o*(d-focus);
   vec3 col=texture2D(img,s).rgb;
   float al=1.;
-  if(rev<1.){float m=smoothstep(.12,.7,texture2D(dep,s).r);vec2 r=(q-rc)*vec2(.8,1.);float e=rev*1.25;al=max(m,1.-smoothstep(e-.06,e,length(r)));}
+  // the surroundings can grow outwards (rev) and melt away towards the top (fade); the machine itself always stays whole
+  if(rev<1.||fade>0.){vec2 r=(q-rc)*vec2(.8,1.);float e=rev*1.25;al=rev<1.?1.-smoothstep(e-.06,e,length(r)):1.;if(fade>0.)al*=smoothstep(fade*.36,fade,s.y);al=max(al,smoothstep(.12,.7,texture2D(dep,s).r));}
   gl_FragColor=vec4(col*al,al);
 }`;
 
@@ -32,7 +33,7 @@ export type View = {
   /** camera offset, in photo widths */ ox?: number; oy?: number;
 };
 
-export const DeepPhoto: React.FC<{name: string; view: View; focus?: number; reveal?: number; revealAt?: [number, number]}> = ({name, view, focus = 0.35, reveal = 1, revealAt = [0.5, 0.5]}) => {
+export const DeepPhoto: React.FC<{name: string; view: View; focus?: number; reveal?: number; revealAt?: [number, number]; fadeTop?: number}> = ({name, view, focus = 0.35, reveal = 1, revealAt = [0.5, 0.5], fadeTop = 0}) => {
   const ref = useRef<HTMLCanvasElement>(null);
   const [handle] = useState(() => delayRender(`photo ${name}`, {timeoutInMilliseconds: 60000}));
   const [st, setSt] = useState<{gl: WebGLRenderingContext; u: Record<string, WebGLUniformLocation | null>; asp: number} | null>(null);
@@ -62,7 +63,7 @@ export const DeepPhoto: React.FC<{name: string; view: View; focus?: number; reve
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       });
       const u: Record<string, WebGLUniformLocation | null> = {};
-      for (const k of ['img', 'dep', 'c', 'v', 'o', 'focus', 'rev', 'rc']) u[k] = gl.getUniformLocation(pr, k);
+      for (const k of ['img', 'dep', 'c', 'v', 'o', 'focus', 'rev', 'rc', 'fade']) u[k] = gl.getUniformLocation(pr, k);
       gl.uniform1i(u.img, 0);
       gl.uniform1i(u.dep, 1);
       setSt({gl, u, asp: a.width / a.height});
@@ -77,6 +78,7 @@ export const DeepPhoto: React.FC<{name: string; view: View; focus?: number; reve
     gl.uniform2f(u.o, view.ox ?? 0, (view.oy ?? 0) * asp);
     gl.uniform1f(u.focus, focus);
     gl.uniform1f(u.rev, reveal);
+    gl.uniform1f(u.fade, fadeTop);
     gl.uniform2f(u.rc, revealAt[0], revealAt[1]);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
