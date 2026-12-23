@@ -1,0 +1,18 @@
+{
+  "name": "meghdoot-new-year-card",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Animated New Year greeting card for Meghdoot, 4:5, built with Remotion",
+  "scripts": {"studio": "remotion studio", "render": "remotion render NewYearCard out/card.mp4"},
+  "dependencies": {
+    "@fontsource/great-vibes": "^5.0.0",
+    "@fontsource/playfair-display": "^5.0.0",
+    "@remotion/cli": "4.0.534",
+    "@remotion/fonts": "4.0.534",
+    "@types/react": "^18.3.31",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.534",
+    "typescript": "^7.0.2"
+  }
+}
