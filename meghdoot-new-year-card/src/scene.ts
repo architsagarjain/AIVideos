@@ -1,12 +1,12 @@
 import {random} from 'remotion';
 import bulbs from '../public/art/bulbs.json';
-import {bar, BAR, H, inOut, mix, out, seg, soft, spring, W} from './theme';
+import {bar, C, FONT, H, inOut, lin, mix, out, seg, soft, W} from './theme';
 import {T} from './time';
 
-// The illustrated yard, drawn on one canvas: a pure function of the frame.
-export type Art = Record<'sky' | 'yard' | 'crane' | 'spider' | 'truck' | 'num' | 'boom' | 'logo', HTMLImageElement>;
+// The yard and the sky above it, drawn on one canvas: a pure function of the frame.
+export type Art = Record<'sky' | 'yard' | 'crane' | 'truck' | 'num' | 'logo', HTMLImageElement>;
 type Ctx = CanvasRenderingContext2D;
-type Name = 'yard' | 'crane' | 'spider' | 'truck' | 'num' | 'boom';
+type Name = 'crane' | 'truck' | 'num';
 const B = bulbs as unknown as Record<Name, number[][]>;
 
 const glow = (c: Ctx, x: number, y: number, r: number, rgb: string, a: number) => {
@@ -18,32 +18,28 @@ const glow = (c: Ctx, x: number, y: number, r: number, rgb: string, a: number) =
   c.fillStyle = g;
   c.fillRect(x - r, y - r, r * 2, r * 2);
 };
-
-// Fairy lights: every bulb found in the artwork twinkles on its own.
-const twinkle = (c: Ctx, n: Name, f: number, size: number, on = 1) => {
+const twinkle = (c: Ctx, n: Name, f: number, size: number) => {
   c.save();
   c.globalCompositeOperation = 'lighter';
   B[n].forEach(([x, y], i) => {
     const p = random(`${n}${i}`);
-    const w = 0.5 + 0.5 * Math.sin(f * (0.13 + p * 0.12) + p * 40);
-    glow(c, x, y, size * (0.8 + 0.5 * w), '255,190,80', on * (0.12 + 0.55 * w * w));
+    const w = 0.5 + 0.5 * Math.sin(f * (0.1 + p * 0.08) + p * 40);
+    glow(c, x, y, size, '255,190,80', 0.08 + 0.32 * w * w);
   });
   c.restore();
 };
-
-const shadow = (c: Ctx, x: number, y: number, w: number, h: number, a = 0.34) => {
+const shadow = (c: Ctx, x: number, y: number, w: number, h: number, a: number) => {
   c.save();
   c.translate(x, y);
   c.scale(w / 2, h / 2);
   const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
-  g.addColorStop(0, `rgba(70,44,52,${a})`);
-  g.addColorStop(0.6, `rgba(70,44,52,${a * 0.6})`);
-  g.addColorStop(1, 'rgba(70,44,52,0)');
+  g.addColorStop(0, `rgba(60,44,62,${a})`);
+  g.addColorStop(0.6, `rgba(60,44,62,${a * 0.6})`);
+  g.addColorStop(1, 'rgba(60,44,62,0)');
   c.fillStyle = g;
   c.fillRect(-1, -1, 2, 2);
   c.restore();
 };
-
 const wheel = (c: Ctx, im: HTMLImageElement, x: number, y: number, r: number, a: number) => {
   c.save();
   c.beginPath();
@@ -55,291 +51,229 @@ const wheel = (c: Ctx, im: HTMLImageElement, x: number, y: number, r: number, a:
   c.restore();
 };
 
-// ---- fireworks -------------------------------------------------------------
+// Few, large and always clear of the words. [frame, x, y, radius, colour, inner]
+const GOLD = '#FFD27A', CREAM = '#FFF4DC', OR = '#FF8A4C', SKY = '#9BDCFF';
 const FIRE: [number, number, number, number, string, string][] = [
-  // beat (in bars), x, y, radius, outer, inner
-  [2.0, 170, 190, 190, '#FFC94D', '#FFF3D0'], [2.5, 800, 150, 200, '#FF8A4C', '#FFE1A8'], [3.0, 470, 150, 180, '#FFF3D0', '#FFC94D'], [3.5, 900, 190, 200, '#FF9BB0', '#FFF3D0'],
-  [4.0, 150, 200, 180, '#FF8A4C', '#FFE1A8'], [4.5, 760, 160, 210, '#FFC94D', '#FFF3D0'], [5.0, 520, 150, 190, '#FF9BB0', '#FFF3D0'], [5.5, 900, 200, 210, '#FFF3D0', '#FF8A4C'],
-  [6.0, 540, 330, 520, '#FFC94D', '#FFF3D0'], [6.02, 160, 150, 260, '#FF8A4C', '#FFE1A8'], [6.06, 930, 170, 270, '#FF9BB0', '#FFF3D0'], [6.25, 90, 560, 230, '#FFF3D0', '#FFC94D'], [6.3, 1000, 560, 230, '#FF8A4C', '#FFE1A8'],
-  [6.5, 40, 250, 210, '#FF9BB0', '#FFF3D0'], [6.55, 1045, 240, 210, '#FFC94D', '#FFF3D0'], [6.75, 60, 640, 210, '#FFC94D', '#FFF3D0'], [6.8, 1030, 640, 210, '#FFF3D0', '#FF9BB0'],
-  [7.0, 40, 300, 230, '#FF8A4C', '#FFE1A8'], [7.03, 1045, 300, 230, '#FFC94D', '#FFF3D0'], [7.25, 80, 600, 230, '#FF9BB0', '#FFF3D0'], [7.3, 1000, 590, 230, '#FFF3D0', '#FFC94D'],
-  [7.5, 200, 120, 220, '#FFC94D', '#FFF3D0'], [7.55, 900, 190, 220, '#FF8A4C', '#FFE1A8'],
-  [8.0, 120, 1010, 230, '#FFF3D0', '#FFC94D'], [8.05, 970, 990, 230, '#FF8A4C', '#FFE1A8'], [8.35, 130, 130, 150, '#FFC94D', '#FFF3D0'], [8.4, 960, 120, 150, '#FF9BB0', '#FFF3D0'],
+  [bar(3), 830, 190, 170, GOLD, CREAM], [bar(4), 640, 150, 150, OR, GOLD],
+  [T.burst, 540, 640, 640, GOLD, CREAM],
+  [T.burst + 30, 150, 1080, 210, C.orange, OR], [T.burst + 30, 930, 1060, 210, C.blue, '#3FA9DC'],
+  [T.burst + 60, 540, 1130, 200, C.orange, OR], [T.burst + 75, 160, 150, 150, SKY, CREAM], [T.burst + 75, 920, 150, 150, OR, GOLD],
 ];
 const fireworks = (c: Ctx, f: number) => {
   c.save();
   c.lineCap = 'round';
-  FIRE.forEach(([b, x, y, R, c1, c2], bi) => {
-    const d = f - Math.round(b * BAR);
-    if (d < -14 || d > 52) return;
-    if (d < 0) {
-      // the rocket climbs with a wobbly tail
-      if (b === 6.0) return;
-      const p = out((d + 14) / 14);
-      const Y = mix(y + 420, y, p);
-      for (let i = 0; i < 9; i++) {
-        c.globalAlpha = (1 - i / 9) * 0.8;
-        c.fillStyle = c1;
-        c.beginPath();
-        c.arc(x + Math.sin((Y + i * 16) * 0.05) * 4, Y + i * 13, 4.5 - i * 0.4, 0, 7);
-        c.fill();
-      }
-      return;
-    }
-    const fade = Math.max(0, 1 - Math.pow(d / 52, 2.4));
-    c.globalAlpha = 1;
-    glow(c, x, y, R * 1.2, '255,222,160', 0.62 * Math.exp(-d / 11));
+  FIRE.forEach(([t, x, y, R, c1, c2], bi) => {
+    const d = f - t;
+    if (d < 0 || d > 58) return;
     const big = R > 400;
-    const at = (q: number) => 1 - Math.exp(-Math.max(0, q) / 7.5);
-    const rings: [number, number, string][] = big ? [[30, 1, c1], [30, 0.76, '#FF8A4C'], [22, 0.52, c2]] : [[22, 1, c1], [18, 0.68, c2], [10, 0.38, c1]];
+    const fade = Math.max(0, 1 - Math.pow(d / 58, 2));
+    glow(c, x, y, R * 1.1, '255,224,165', 0.55 * Math.exp(-d / 12));
+    const at = (q: number) => 1 - Math.exp(-Math.max(0, q) / 9);
+    const rings: [number, number, string][] = big ? [[40, 1, c1], [40, 0.8, c2]] : [[26, 1, c1], [18, 0.62, c2]];
     rings.forEach(([n, k, col], ri) => {
       for (let i = 0; i < n; i++) {
         const j = random(`${bi}-${ri}-${i}`);
-        const a = ((i + ri * 0.5 + (j - 0.5) * 0.35) / n) * Math.PI * 2;
-        const rr = R * k * (0.92 + 0.12 * j);
-        const P = (q: number): [number, number] => [x + Math.cos(a) * rr * at(q), y + Math.sin(a) * rr * at(q) + Math.max(0, q) ** 2 * 0.035];
-        const [x0, y0] = P(d - 7);
+        const a = ((i + ri * 0.5 + (j - 0.5) * 0.2) / n) * Math.PI * 2;
+        const rr = R * k * (0.95 + 0.08 * j);
+        const P = (q: number): [number, number] => [x + Math.cos(a) * rr * at(q), y + Math.sin(a) * rr * at(q) + Math.max(0, q) ** 2 * 0.03];
+        const [x0, y0] = P(d - 9);
         const [x1, y1] = P(d);
-        const lw = (big ? 10 : 7.5) * (1 - d / 75);
-        // a brown under-stroke gives the inked, storybook edge
-        for (const [cc, ww, al] of [['#8A3B1B', lw + 2.6, 0.35], [col, lw, 1]] as const) {
-          c.globalAlpha = fade * al;
-          c.strokeStyle = cc;
-          c.lineWidth = ww;
-          c.beginPath();
-          c.moveTo(x0, y0);
-          c.lineTo(x1, y1);
-          c.stroke();
-        }
-        if (d > 16 && (i + ri) % 3 === 0) {
-          // tips turn into little stars
-          const s = (7 + 6 * j) * (0.6 + 0.4 * Math.sin(f * 0.8 + j * 30)) * fade;
-          c.globalAlpha = fade;
-          c.fillStyle = '#FFF7E0';
-          c.beginPath();
-          for (let q = 0; q < 8; q++) c.lineTo(x1 + Math.cos((q * Math.PI) / 4) * (q % 2 ? s * 0.3 : s), y1 + Math.sin((q * Math.PI) / 4) * (q % 2 ? s * 0.3 : s));
-          c.fill();
-        }
+        const g = c.createLinearGradient(x0, y0, x1, y1);
+        g.addColorStop(0, `${col}00`);
+        g.addColorStop(1, col);
+        c.globalAlpha = fade;
+        c.strokeStyle = g;
+        c.lineWidth = (big ? 6 : 4.5) * (1 - d / 90);
+        c.beginPath();
+        c.moveTo(x0, y0);
+        c.lineTo(x1 + 0.01, y1);
+        c.stroke();
+        c.fillStyle = y > 900 && !big ? col : CREAM;
+        c.beginPath();
+        c.arc(x1, y1, (big ? 4.4 : 3.4) * (1 - d / 80), 0, 7);
+        c.fill();
       }
     });
   });
   c.restore();
 };
 
-// ---- marigold petals -------------------------------------------------------
-export const petals = (c: Ctx, f: number) => {
-  for (let i = 0; i < 64; i++) {
-    const r = (k: string) => random(`p${k}${i}`);
-    const start = i < 12 ? bar(2.4) + r('s') * 120 : T.burst + r('s') * 70;
-    const d = f - start;
-    if (d < 0) continue;
-    const y = -40 + d * (4.6 + 4 * r('v'));
-    if (y > H + 40) continue;
-    const x = r('x') * W + Math.sin(d * 0.06 + r('q') * 9) * 46;
-    const s = 9 + 9 * r('z');
-    c.save();
-    c.translate(x, y);
-    c.rotate(d * (0.05 + 0.05 * r('w')) + r('a') * 6);
-    c.scale(1, 0.45 + 0.5 * Math.abs(Math.sin(d * 0.09 + r('t') * 6)));
-    c.beginPath();
-    c.moveTo(0, s);
-    c.bezierCurveTo(-s * 1.1, s * 0.2, -s * 0.7, -s, 0, -s * 0.75);
-    c.bezierCurveTo(s * 0.7, -s, s * 1.1, s * 0.2, 0, s);
-    c.fillStyle = ['#F58A1F', '#FFB52E', '#F1682B', '#FFD166'][i % 4];
-    c.fill();
-    c.strokeStyle = 'rgba(122,52,16,0.65)';
-    c.lineWidth = 1.6;
-    c.stroke();
-    c.restore();
-  }
-};
+const TRUCK = {s: 0.66, x: 45, y: 742, wheels: [[102, 677, 51], [230, 677, 51], [358, 677, 51], [485, 677, 51], [612, 677, 51], [841, 676, 55], [967, 676, 55], [1316, 676, 55]]};
+const NUM = {s: 0.3, x: 53, y: 883};
+const CRANE = {s: 0.52, x: 262, y: 232};
+const HOOK_X = 277;
+const TIP = CRANE.y + 54;
+const HERO = {s: 0.66, y: 690};
 
-// ---- the scene -------------------------------------------------------------
-const TRUCK = {s: 0.66, x: 45, y: 650, wheels: [[102, 677, 51], [230, 677, 51], [358, 677, 51], [485, 677, 51], [612, 677, 51], [841, 676, 55], [967, 676, 55], [1316, 676, 55]]};
-const BOOM = {s: 0.42, x: 236, y: 986, wheels: [[672, 697, 104], [1281, 697, 104]]};
-const NUM = {s: 0.3, x: 53, y: 791};
-const CRANE = {s: 0.5, x: 271, y: 221};
-const HOOK_X = 286;
-
-// hold a steady speed, then brake gently
+// a steady speed, then a gentle stop
 const roll = (f: number, [a, b]: readonly number[]) => {
   const p = Math.min(1, Math.max(0, (f - a) / (b - a)));
   return p < 0.55 ? p * 1.29 : 1 - Math.pow((1 - p) / 0.45, 2) * 0.2905;
 };
-
-const sprite = (c: Ctx, im: HTMLImageElement, x: number, y: number, s: number, fn: () => void) => {
-  c.save();
-  c.translate(x, y);
-  c.scale(s, s);
-  c.drawImage(im, 0, 0);
-  fn();
-  c.restore();
-};
+const cam = (f: number) => seg(f, T.rise[0], T.rise[1], soft);
 
 export const drawSky = (c: Ctx, A: Art, f: number) => {
-  const t = inOut(seg(f, T.tilt[0], T.tilt[1], (n) => n));
-  c.drawImage(A.sky, -50, mix(-300, -4, t) + f * 0.01, 1180, 1770);
-  // dusk deepens as the show begins, so the fireworks glow
-  const dusk = seg(f, bar(1.6), bar(2.6), inOut);
-  const g = c.createLinearGradient(0, 0, 0, 900);
-  g.addColorStop(0, `rgba(8,34,92,${0.62 * dusk})`);
-  g.addColorStop(0.55, `rgba(28,52,128,${0.34 * dusk})`);
-  g.addColorStop(1, 'rgba(60,60,140,0)');
+  const t = cam(f);
+  c.drawImage(A.sky, -50, mix(-300, -4, t), 1180, 1770);
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, `rgba(5,60,120,${mix(0.2, 0.62, t)})`);
+  g.addColorStop(0.7, `rgba(5,90,150,${mix(0, 0.34, t)})`);
+  g.addColorStop(1, 'rgba(5,110,170,0)');
   c.fillStyle = g;
-  c.fillRect(-20, -20, W + 40, 960);
-  if (f >= bar(2) - 14) fireworks(c, f);
+  c.fillRect(-60, -10, W + 120, H + 20);
 };
 
 export const drawYard = (c: Ctx, A: Art, f: number) => {
-  const tilt = inOut(seg(f, T.tilt[0], T.tilt[1], (n) => n)) * 1200;
-  if (tilt >= 1199) return;
+  const drop = cam(f) * 1320;
   c.save();
-  c.translate(0, tilt);
+  c.translate(0, drop);
+  if (drop < 1300) {
+    c.save();
+    c.scale(W / 1024, W / 1024);
+    // the building sits back, slightly out of focus, so the machines stand out
+    c.filter = 'blur(1.6px) saturate(0.72)';
+    c.drawImage(A.yard, 0, 0);
+    c.filter = 'none';
+    c.restore();
+    const h = c.createLinearGradient(0, 480, 0, 960);
+    h.addColorStop(0, 'rgba(206,214,244,0)');
+    h.addColorStop(0.2, 'rgba(206,214,244,0.42)');
+    h.addColorStop(0.8, 'rgba(214,214,240,0.42)');
+    h.addColorStop(1, 'rgba(226,218,232,0.12)');
+    c.fillStyle = h;
+    c.fillRect(-60, 480, W + 120, 480);
+    fireworks(c, f < T.rise[0] + 20 ? f : -1);
 
-  // lights come on as the card opens
-  const on = seg(f, T.open + 22, T.open + 60, (n) => n);
-  const flick = on >= 1 ? 1 : on * (0.7 + 0.3 * Math.sin(f * 2.1));
-  sprite(c, A.yard, 0, 0, W / 1024, () => {
-    twinkle(c, 'yard', f, 17, flick);
-  });
-
-  // spider lift, then crane, glide in on their tracks from the right
-  const sp = roll(f, T.spider);
-  if (sp > 0) {
-    const x = mix(1130, 727, sp);
-    shadow(c, x + 170, 908, 360, 40);
-    sprite(c, A.spider, x, 416, 0.34, () => twinkle(c, 'spider', f, 34));
-  }
-  const cr = roll(f, T.crane);
-  const cx = mix(1110, CRANE.x, cr);
-  if (cr > 0) {
-    shadow(c, cx + 270, 918, 470, 52);
-    // the pendant line from the gantry to the boom tip
+    shadow(c, CRANE.x + 285, CRANE.y + 728, 500, 50, 0.4);
     c.strokeStyle = 'rgba(52,30,34,0.85)';
     c.lineWidth = 1.8;
     for (const k of [0, 5]) {
       c.beginPath();
-      c.moveTo(cx + 745 * 0.5 + k, CRANE.y + 765 * 0.5);
-      c.lineTo(cx + 62 * 0.5 + k * 0.4, CRANE.y + 92 * 0.5);
+      c.moveTo(CRANE.x + 745 * CRANE.s + k, CRANE.y + 765 * CRANE.s);
+      c.lineTo(CRANE.x + 62 * CRANE.s + k * 0.4, CRANE.y + 92 * CRANE.s);
       c.stroke();
     }
-    sprite(c, A.crane, cx, CRANE.y, CRANE.s, () => twinkle(c, 'crane', f, 26));
-  }
-
-  // truck and trailer bring in 2027
-  const tr = roll(f, T.truck);
-  const tx = mix(-1000, TRUCK.x, tr);
-  const moving = tr > 0 && tr < 1;
-  const bob = moving ? Math.sin(f * 0.9) * 1.3 : 0;
-  // settle back on the springs as it stops
-  const dip = f > T.truck[1] - 6 ? Math.exp(-(f - T.truck[1] + 6) / 7) * Math.sin((f - T.truck[1] + 6) * 0.5) * 2.4 : 0;
-
-  // the lift
-  const lp = seg(f, T.lift[0], T.lift[1], soft);
-  const rise = lp * 505;
-  const free = f >= T.lift[0];
-  const hero = spring(f - T.burst + 2, 6.5, 0.26);
-  const swing = free ? Math.sin((f - T.lift[0]) * 0.085) * 0.022 * Math.min(1, (f - T.lift[0]) / 20) * (1 - Math.min(1, Math.max(0, hero))) : 0;
-  const nx = tx + (NUM.x - TRUCK.x);
-  const ny = NUM.y + (free ? -rise : bob + dip);
-
-  if (tr > 0) {
-    shadow(c, tx + 495, 1128, 1010, 60, 0.4);
-    // headlight beam
     c.save();
-    c.translate(tx + 1470 * TRUCK.s, TRUCK.y + 640 * TRUCK.s);
-    const g = c.createLinearGradient(0, 0, 190, 0);
-    g.addColorStop(0, 'rgba(255,226,140,0.75)');
-    g.addColorStop(1, 'rgba(255,226,140,0)');
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(0, -7);
-    c.lineTo(190, -34);
-    c.lineTo(190, 60);
-    c.lineTo(0, 9);
-    c.fill();
+    c.translate(CRANE.x, CRANE.y);
+    c.scale(CRANE.s, CRANE.s);
+    c.drawImage(A.crane, 0, 0);
+    twinkle(c, 'crane', f, 20);
     c.restore();
-    sprite(c, A.truck, tx, TRUCK.y, TRUCK.s, () => {
-      const a = -(TRUCK.x - tx) / (55 * TRUCK.s);
-      if (moving) TRUCK.wheels.forEach(([x, y, r]) => wheel(c, A.truck, x, y, r, a));
-      // the real logo on the blank panel
-      const lw = 338;
-      c.drawImage(A.logo, 951 - lw / 2, 525 - (lw * 217) / 965 / 2, lw, (lw * 217) / 965);
-      twinkle(c, 'truck', f, 24);
-    });
   }
 
-  // boom lift rolls in at the front
-  const bo = roll(f, T.boom);
-  if (bo > 0) {
-    const x = mix(1130, BOOM.x, bo);
-    shadow(c, x + 400, 1320, 470, 46, 0.42);
-    sprite(c, A.boom, x, BOOM.y, BOOM.s, () => {
-      if (bo < 1) BOOM.wheels.forEach(([wx, wy, r]) => wheel(c, A.boom, wx, wy, r, (x - BOOM.x) / (104 * BOOM.s)));
-      twinkle(c, 'boom', f, 30);
-    });
+  const tr = roll(f, T.truck);
+  const tx = mix(-1010, TRUCK.x, tr);
+  const moving = tr > 0 && tr < 1;
+  const bob = moving ? Math.sin(f * 0.9) * 1.1 : 0;
+  const lift = seg(f, T.lift[0], T.lift[1], inOut);
+  const up = lift * 545;
+  const free = f >= T.lift[0];
+  const nx = tx + (NUM.x - TRUCK.x);
+  const ny = NUM.y + (free ? -up : bob);
+  const go = seg(f, T.rise[0], T.rise[1], soft);
+  const swing = free ? Math.sin((f - T.lift[0]) * 0.08) * 0.014 * Math.min(1, (f - T.lift[0]) / 20) * (1 - go) : 0;
+
+  if (tr > 0 && drop < 1300) {
+    shadow(c, tx + 495, TRUCK.y + 478, 1010, 56, 0.42);
+    c.save();
+    c.translate(tx, TRUCK.y);
+    c.scale(TRUCK.s, TRUCK.s);
+    c.drawImage(A.truck, 0, 0);
+    const a = -(TRUCK.x - tx) / (55 * TRUCK.s);
+    if (moving) TRUCK.wheels.forEach(([x, y, r]) => wheel(c, A.truck, x, y, r, a));
+    const lw = 338;
+    c.drawImage(A.logo, 951 - lw / 2, 525 - (lw * 217) / 965 / 2, lw, (lw * 217) / 965);
+    twinkle(c, 'truck', f, 18);
+    c.restore();
   }
 
-  // hook, slings and the number itself
-  const tipY = CRANE.y + 52;
-  const down = seg(f, T.hook[0], T.hook[1], inOut);
-  const pivot = {x: HOOK_X, y: tipY};
-  const show = 1 - Math.min(1, Math.max(0, (f - T.burst + 2) / 5));
   c.save();
-  c.translate(pivot.x, pivot.y);
+  c.translate(HOOK_X, TIP);
   c.rotate(swing);
-  c.translate(-pivot.x, -pivot.y);
-  const hookRest = mix(tipY + 70, NUM.y + 38, down) - rise;
-  if (cr >= 1 && show > 0) {
-    c.globalAlpha = show;
+  c.translate(-HOOK_X, -TIP);
+  const hooked = 1 - seg(f, T.rise[0], T.rise[0] + 5, lin);
+  const hookY = mix(TIP + 74, NUM.y + 38, seg(f, T.hook[0], T.hook[1], inOut)) - (free ? up : 0);
+  if (drop < 1300) {
     c.strokeStyle = '#33262B';
     c.lineWidth = 2.6;
     for (const k of [-4, 4]) {
       c.beginPath();
-      c.moveTo(HOOK_X + k, tipY);
-      c.lineTo(HOOK_X + k, hookRest - 26);
+      c.moveTo(HOOK_X + k, TIP);
+      c.lineTo(HOOK_X + k, hookY - 26);
       c.stroke();
     }
-    if (f >= T.hook[1]) {
+    if (f >= T.hook[1] && hooked > 0) {
+      c.globalAlpha = hooked;
       c.lineWidth = 3;
       for (const [ax, ay] of [[262, 345], [660, 345], [935, 345], [1240, 350]]) {
         c.beginPath();
-        c.moveTo(HOOK_X, hookRest + 10);
+        c.moveTo(HOOK_X, hookY + 10);
         c.lineTo(nx + ax * NUM.s, ny + ay * NUM.s);
         c.stroke();
       }
+      c.globalAlpha = 1;
     }
-    // hook block
-    c.fillStyle = '#F1682B';
-    c.strokeStyle = '#33262B';
+    c.fillStyle = C.orange;
     c.lineWidth = 2.4;
     c.beginPath();
-    c.roundRect(HOOK_X - 13, hookRest - 30, 26, 27, 6);
+    c.roundRect(HOOK_X - 13, hookY - 30, 26, 27, 6);
     c.fill();
     c.stroke();
     c.lineWidth = 5;
     c.beginPath();
-    c.arc(HOOK_X, hookRest + 7, 8, -Math.PI / 2, Math.PI * 0.85);
+    c.arc(HOOK_X, hookY + 7, 8, -Math.PI / 2, Math.PI * 0.85);
     c.stroke();
-    c.globalAlpha = 1;
   }
+  c.restore();
+  c.restore();
+
+  // 2027 leaves the hook and rises with the camera into the open sky
+  if (f >= T.rise[0] + 20) fireworks(c, f);
   if (tr > 0) {
-    // at the burst the number leaps to the centre of the sky
-    const hs = mix(NUM.s, 0.64, hero);
-    const mx = mix(nx + 780 * NUM.s, W / 2, Math.min(1.02, hero));
-    const my = mix(ny + 560 * NUM.s, 420 + Math.sin((f - T.burst) * 0.06) * 5, hero);
-    c.translate(mx, my);
-    c.scale(hs, hs);
+    const pop = f < T.burst ? 0 : Math.exp(-(f - T.burst) / 7) * Math.sin((f - T.burst) * 0.42) * 0.06;
+    const s = mix(NUM.s, HERO.s, go) * (1 + pop);
+    c.save();
+    c.translate(HOOK_X * (1 - go), TIP * (1 - go));
+    c.rotate(swing);
+    c.translate(-HOOK_X * (1 - go), -TIP * (1 - go));
+    c.translate(mix(nx + 780 * NUM.s, W / 2, go), mix(ny + 560 * NUM.s, HERO.y + Math.sin((f - T.burst) * 0.05) * 5 * go, go));
+    c.scale(s, s);
     c.translate(-780, -560);
-    if (hero > 0.3) {
-      c.shadowColor = 'rgba(20,40,90,0.38)';
-      c.shadowBlur = 34;
-      c.shadowOffsetY = 16;
+    if (go > 0.2) {
+      c.shadowColor = 'rgba(4,40,84,0.4)';
+      c.shadowBlur = 40;
+      c.shadowOffsetY = 20;
     }
     c.drawImage(A.num, 0, 0);
     c.shadowColor = 'transparent';
-    twinkle(c, 'num', f, 46);
+    twinkle(c, 'num', f, 36);
+    c.restore();
   }
-  c.restore();
-  c.restore();
+
+  // the greeting, letter by letter
+  if (f >= T.burst) {
+    const words = 'Happy New Year';
+    c.save();
+    c.font = `86px ${FONT}`;
+    c.textBaseline = 'alphabetic';
+    c.lineJoin = 'round';
+    const total = c.measureText(words).width;
+    let x = (W - total) / 2;
+    [...words].forEach((ch, i) => {
+      const p = seg(f, T.burst + 2 + i * 1.6, T.burst + 22 + i * 1.6, out);
+      c.globalAlpha = Math.min(1, p * 1.4);
+      c.fillStyle = '#fff';
+      c.strokeStyle = '#fff';
+      c.lineWidth = 2.6;
+      c.shadowColor = 'rgba(4,40,84,0.45)';
+      c.shadowBlur = 22;
+      c.shadowOffsetY = 6;
+      const y = 420 + (1 - p) * 44;
+      c.fillText(ch, x, y);
+      c.shadowColor = 'transparent';
+      c.strokeText(ch, x, y);
+      x += c.measureText(ch).width;
+    });
+    c.restore();
+  }
 };

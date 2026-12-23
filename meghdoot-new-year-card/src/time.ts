@@ -1,7 +1,8 @@
 import {bar} from './theme';
-// Every moment of the film, in frames.
+// Frames, on a grid of 60 per bar.
 export const T = {
-  open: 56, opened: 106, grow: 90, grown: bar(2) + 6,
-  crane: [bar(2) - 22, bar(3)], spider: [bar(2) + 2, bar(3) + 8], truck: [bar(2) - 2, bar(3) + 46], boom: [bar(3) - 14, bar(4) + 8],
-  hook: [bar(3) + 28, bar(4) - 6], lift: [bar(4) + 2, bar(6) - 14], burst: bar(6), tilt: [bar(7) + 12, bar(8) - 12], wish: bar(8) - 26,
+  open: 50, opened: 102, grow: 88, grown: 128,
+  truck: [112, 196], hook: [182, 232], lift: [238, 326],
+  rise: [322, 366], burst: bar(6),
+  shrink: [bar(8) - 6, bar(8) + 36], close: [bar(8) + 14, bar(9) + 4],
 } as const;
