@@ -1,7 +1,7 @@
 import React, {useLayoutEffect, useRef} from 'react';
 import {AbsoluteFill, random, useCurrentFrame} from 'remotion';
 import {C, HEIGHT, WIDTH} from './theme';
-import {seg} from './ui';
+import {Plate} from './Plate';
 
 // First light of the new year: a bright sky, a rising sun, fireworks.
 const BURSTS = [
@@ -45,10 +45,9 @@ export const Dawn: React.FC = () => {
     });
     c.globalAlpha = 1;
   });
-  const up = seg(f, 0, 60);
   return (
-    <AbsoluteFill style={{background: 'linear-gradient(180deg, #CFE8F5 0%, #EAF5FA 26%, #FFF1E4 48%, #FFD9BC 66%, #FFCBA6 73%, #FBE6D8 80%, #F4F4F6 90%, #F4F4F6 100%)'}}>
-      <div style={{position: 'absolute', left: 540 - 620, top: 1010 - 620 - up * 330, width: 1240, height: 1240, background: 'radial-gradient(closest-side, #FFFFFF 0%, #FFF8EC 24%, rgba(255,226,186,0.75) 42%, rgba(255,205,160,0) 100%)'}} />
+    <AbsoluteFill>
+      <Plate name="newyear" scale={1.12 - f * 0.0005} y={-14 + f * 0.06} />
       <canvas ref={ref} width={WIDTH} height={HEIGHT} style={{position: 'absolute', inset: 0}} />
     </AbsoluteFill>
   );

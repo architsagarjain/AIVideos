@@ -19,8 +19,24 @@ const light = (key: THREE.DirectionalLight, x: number, y: number) => {
   c.updateProjectionMatrix();
 };
 
+// Steel cables that carry the numerals, one per character.
+const hang = (o: THREE.Object3D) => {
+  const steel = new THREE.MeshPhysicalMaterial({color: '#39414f', metalness: 0.6, roughness: 0.35});
+  o.children.forEach((m) => {
+    const g = (m as THREE.Mesh).geometry;
+    g.computeBoundingBox();
+    const b = g.boundingBox!;
+    const y = b.max.y - (b.max.x - b.min.x > 0.9 && b.max.y < 1.4 ? 0.5 : 0.08);
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 4, 8), steel);
+    c.position.set(0, y + 2, (b.min.z + b.max.z) / 2);
+    m.add(c);
+  });
+  return o;
+};
+
 // --- 2026, from a macro glide to the full monument
-export const opening: Build = ({scene, camera, font, paint, key}) => {
+export const opening: Build = ({scene, camera, font, paint, key, wall}) => {
+  wall.visible = false;
   const m = paint(C.orange, 0.26);
   const a = type3D(font, '20', 1.95, 1.2, 0.4, m);
   const b = type3D(font, '26', 1.95, 1.2, 0.4, m);
@@ -42,7 +58,8 @@ export const opening: Build = ({scene, camera, font, paint, key}) => {
 };
 
 // --- the word, and the boom that comes through it
-export const breakthrough: Build = ({scene, camera, font, paint, key, cut}) => {
+export const breakthrough: Build = ({scene, camera, font, paint, key, cut, wall}) => {
+  wall.visible = false;
   const top = type3D(font, 'BREAK', 2.55, 1.06, 0.32, paint(C.orange));
   const bot = type3D(font, 'THROUGH', 2.55, 0.86, 0.32, paint(C.blue));
   top.position.set(0, 1.4, 0);
@@ -80,7 +97,7 @@ export const breakthrough: Build = ({scene, camera, font, paint, key, cut}) => {
 
 // --- one unbroken take past every number of the year
 export const GAP = 4.3;
-export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
+export const numbers: Build = ({scene, camera, font, paint, key, cut, wall, hall}) => {
   const blue = paint(C.blue);
   const orange = paint(C.orange);
   const add = (i: number, o: THREE.Object3D, x: number, y: number, z: number) => {
@@ -88,10 +105,10 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
     scene.add(o);
     return o;
   };
-  add(0, type3D(font, '292', 2.66, 1.62, 0.34, blue), 0, 1.36, -0.95);
-  add(1, type3D(font, '+38', 2.62, 1.62, 0.34, orange), 0, 1.3, -0.95);
-  add(2, type3D(font, '26', 2.3, 1.72, 0.34, blue), 0, 1.24, -0.95);
-  add(3, type3D(font, '2×', 2.4, 1.62, 0.34, blue), 0, 1.34, -0.95);
+  add(0, hang(type3D(font, '292', 2.66, 1.62, 0.34, blue)), 0, 1.36, -0.95);
+  add(1, hang(type3D(font, '+38', 2.62, 1.62, 0.34, orange)), 0, 1.3, -0.95);
+  add(2, hang(type3D(font, '26', 2.3, 1.72, 0.34, blue)), 0, 1.24, -0.95);
+  add(3, hang(type3D(font, '2×', 2.4, 1.62, 0.34, blue)), 0, 1.34, -0.95);
   const map = india(paint, 4 * GAP);
   scene.add(map.group);
   const jlg = add(0, cut('jlg', 1.8), 0, 0, 0.35);
@@ -107,16 +124,28 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
     const u = t - i * BAR; // time inside this bar
     const p = u / BAR;
     light(key, i * GAP, 1.3);
+    // the hall is far away, so it slides past more slowly; it gives way to the clean studio for the map
+    const inHall = 1 - seg(t, 4 * BAR - 9, 4 * BAR + 5, io);
+    wall.visible = inHall < 0.5;
+    if (hall) {
+      hall.visible = inHall > 0;
+      (hall.material as THREE.MeshBasicMaterial).opacity = 0.86 * inHall;
+    }
     camera.position.set(x + mix(-0.12, 0.12, p), 1.3 + shake(t, 1, 0.05), 7.45 - 0.45 * p);
     camera.lookAt(x, 1.2, -0.3);
+    if (hall) {
+      const H = 9.3;
+      hall.scale.set(H, H, 1);
+      hall.position.set(camera.position.x + mix(4.3, -4.3, Math.min(1, x / (3 * GAP))) - (camera.position.x - x) * 0.6, 0.55, -8);
+    }
     jlg.position.y = -0.1;
     jlg.position.x = mix(0.5, -0.12, seg(t, -6, 26));
     sany.position.x = GAP + mix(0.5, 0.02, seg(t, BAR - 8, BAR + 26));
     green.position.x = 2 * GAP + mix(0.75, 0.0, seg(t, 2 * BAR - 8, 2 * BAR + 26));
     // growth, literally doubled: a second machine rolls out from behind the first
     const d = seg(t, 3 * BAR + 14, 3 * BAR + 40, inOut);
-    j1.position.set(3 * GAP + mix(0.1, -0.48, d), mix(0.1, -0.1, d), 0.6);
-    j2.position.set(3 * GAP + mix(0.1, 0.44, d), mix(0.2, 0.74, d), 0.3);
+    j1.position.set(3 * GAP + mix(0.1, -0.48, d), mix(0.1, -0.14, d), 0.6);
+    j2.position.set(3 * GAP + mix(0.1, 0.44, d), mix(0.14, 0.42, d), 0.3);
     j2.visible = d > 0.02;
     map.pose(t - 4 * BAR);
     if (i === 4) {
@@ -130,7 +159,8 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
 export const numbersBlur = (t: number) => ([1, 2, 3, 4].some((k) => t > k * BAR - 10 && t < k * BAR + 6) ? 16 : 1);
 
 // --- people: a solid block turns from one name to the next
-export const people: Build = ({scene, camera, font, paint, key, cut}) => {
+export const people: Build = ({scene, camera, font, paint, key, cut, wall}) => {
+  wall.visible = false;
   const a = type3D(font, '22', 1.95, 1.42, 0.28, paint(C.orange));
   const b = type3D(font, '46', 1.95, 1.42, 0.28, paint(C.blue));
   b.rotation.y = Math.PI;
@@ -187,7 +217,8 @@ const hook = (paint: (c: string, r?: number) => THREE.Material) => {
 export const HIT = BAR;
 const CAP = 1.16;
 const Y0 = 0.56;
-export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
+export const finale: Build = ({scene, camera, font, paint, key, wall}) => {
+  wall.visible = false;
   const orange = paint(C.orange, 0.26);
   const a = type3D(font, '20', 1.95, CAP, 0.4, orange);
   a.position.set(0, Y0 + CAP + 0.09, -0.95);
@@ -230,7 +261,8 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
 export const finaleBlur = (t: number) => (t > 24 && t < 52 ? 4 : 1);
 
 // --- 2027: one clean line, the team in front of it
-export const newYear: Build = ({scene, camera, font, paint, key, cut}) => {
+export const newYear: Build = ({scene, camera, font, paint, key, cut, wall}) => {
+  wall.visible = false;
   const a = type3D(font, '20', 1.36, 1.5, 0.36, paint(C.orange, 0.2));
   const b = type3D(font, '27', 1.36, 1.5, 0.36, paint(C.blue, 0.2));
   a.position.set(-0.7, 1.06, -0.6);
@@ -271,7 +303,8 @@ export const newYear: Build = ({scene, camera, font, paint, key, cut}) => {
   };
 };
 
-export const endStage: Build = ({scene, camera, key, cut}) => {
+export const endStage: Build = ({scene, camera, key, cut, wall}) => {
+  wall.visible = false;
   const j = cut('jlg', 2.25);
   scene.add(j);
   light(key, 0, 1);

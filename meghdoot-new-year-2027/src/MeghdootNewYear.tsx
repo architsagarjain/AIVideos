@@ -4,20 +4,28 @@ import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentF
 import {DeepPhoto, type View} from './DeepPhoto';
 import {Three, studioBackground} from './Three';
 import {Dawn} from './Dawn';
+import {Plate} from './Plate';
 import {STATES, ZOOM, jamnagar, labelPos, mapCamera, popAt, popEase} from './india';
 import {GAP, breakthrough, endStage, finale, finaleBlur, newYear, numbers, numbersBlur, opening, people} from './stages';
 import {BAR, BEAT, C, COND, HEIGHT, TEXT, TOTAL_FRAMES, WIDTH} from './theme';
-import {At, Line, Logo, clamp, inn, io, mix, out, seg} from './ui';
+import {At, Line, Logo, clamp, inOut, inn, io, mix, out, seg} from './ui';
 
 const Studio: React.FC<{children?: React.ReactNode}> = ({children}) => <AbsoluteFill style={{background: studioBackground}}>{children}</AbsoluteFill>;
 const lerp = (a: View, b: View, p: number): View => ({x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), h: mix(a.h, b.h, p), ox: mix(a.ox ?? 0, b.ox ?? 0, p), oy: mix(a.oy ?? 0, b.oy ?? 0, p)});
 
-const Opening: React.FC = () => (
-  <Studio>
-    <Three build={opening} cuts={[]} />
-    <At y={1160}><Line text="What a Year." at={98} size={92} /></At>
-  </Studio>
-);
+const Opening: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = seg(f, 60, 114, inOut);
+  return (
+    <AbsoluteFill>
+      <Plate name="mist" scale={mix(1.7, 1.12, p) - f * 0.0004} blur={mix(16, 0, p)} x={mix(120 - f, 0, p)} />
+      <Three build={opening} cuts={[]} />
+      {/* the same mist again, in front: the year stands in the clouds */}
+      <Plate name="mist" scale={1.12 - f * 0.0004} opacity={p} from={69} to={86} />
+      <At y={1150}><Line text="What a Year." at={98} size={104} /></At>
+    </AbsoluteFill>
+  );
+};
 
 const lightBase = (h: number) => <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: h, background: `linear-gradient(to top, ${C.light} 0%, ${C.light} 46%, rgba(244,244,246,0) 100%)`}} />;
 
@@ -45,11 +53,17 @@ const Details: React.FC = () => (
   </>
 );
 
-const Breakthrough: React.FC = () => (
-  <Studio>
-    <Three build={breakthrough} cuts={['spider']} samples={(t) => (t < 5 || (t > 16 && t < 25) || (t > 38 && t < 52) ? 8 : 1)} />
-  </Studio>
-);
+const Breakthrough: React.FC = () => {
+  const f = useCurrentFrame();
+  const kick = [2, 22, 44].reduce((a, h) => a + (f >= h ? Math.exp(-(f - h) / 5) : 0), 0);
+  return (
+    <AbsoluteFill>
+      <Plate name="wall" scale={1.3 + 0.05 * kick + f * 0.0006} x={mix(8, -14, f / 160)} y={kick * 6} />
+      <Three build={breakthrough} cuts={['spider']} samples={(t) => (t < 5 || (t > 16 && t < 25) || (t > 38 && t < 52) ? 8 : 1)} />
+      <AbsoluteFill style={{background: '#FFF3E6', opacity: f < 2 ? 0 : 0.55 * Math.exp(-(f - 2) / 4)}} />
+    </AbsoluteFill>
+  );
+};
 
 // The nine states: name tags follow the 3D map, a counter follows the pops.
 const MapWords: React.FC = () => {
@@ -104,7 +118,7 @@ const MapWords: React.FC = () => {
 
 const Numbers: React.FC = () => (
   <Studio>
-    <Three build={numbers} cuts={['jlg', 'sany', 'green', 'eicher', 'tata']} samples={numbersBlur} />
+    <Three build={numbers} cuts={['jlg', 'sany', 'green', 'eicher', 'tata']} samples={numbersBlur} hall />
     {['Machines in Our Fleet', 'New Machines This Year', 'Project Sites Supported', 'Growth Over 2025'].map((c, i) => (
       <Sequence key={c} from={i * BAR} durationInFrames={BAR} layout="none"><At y={1200} x={20} r={20}><Line text={c} at={8} until={BAR - 5} size={76} /></At></Sequence>
     ))}
@@ -129,15 +143,20 @@ const Airport: React.FC = () => {
   );
 };
 
+const Drift: React.FC<{len: number}> = ({len}) => {
+  const f = useCurrentFrame();
+  return <Plate name="sky" scale={1.14} x={mix(30, -30, f / len)} y={mix(14, -14, f / len)} />;
+};
 const People: React.FC = () => (
   <Studio>
+    <Drift len={2 * BAR} />
     <Three build={people} cuts={['crew']} />
     {[['Raju Sahu', '22 Years with the Meghdoot Family'], ['L. Shete', '46 Years with the Meghdoot Family']].map(([n, s], i) => (
       <Sequence key={n} from={i * BAR} durationInFrames={BAR} layout="none">
         <At y={92}>
           <Line text={n} at={i ? 8 : 4} until={i ? undefined : BAR - 6} size={116} />
           <div style={{height: 4}} />
-          <Line text={s} at={i ? 16 : 12} until={i ? undefined : BAR - 6} size={44} weight={500} color={C.muted} />
+          <Line text={s} at={i ? 16 : 12} until={i ? undefined : BAR - 6} size={46} weight={600} color={C.ink} />
         </At>
       </Sequence>
     ))}
@@ -160,7 +179,9 @@ const Thanks: React.FC = () => {
 
 const Finale: React.FC = () => (
   <Studio>
+    <Drift len={BAR} />
     <Three build={finale} cuts={[]} samples={finaleBlur} />
+    <Plate name="mist" scale={1.12} from={72} to={88} />
     <At y={1140}><Line text="One Last Lift." at={2} until={BAR - 2} size={104} /></At>
   </Studio>
 );
@@ -173,7 +194,7 @@ const NewYear: React.FC = () => {
       <Dawn />
       <div style={{position: 'absolute', left: 0, right: 0, top: 78, textAlign: 'center', whiteSpace: 'nowrap', fontFamily: COND, fontWeight: 900, fontSize: 148, lineHeight: 1, letterSpacing: '0.005em', color: C.ink, opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * -50}px)`}}>HAPPY NEW YEAR</div>
       <Three build={newYear} cuts={['team']} samples={(t) => (t < 14 ? 6 : 1)} />
-      <At y={782} x={20} r={20}><Line text="Have an Exceptional Year Ahead" at={BAR / 2} size={64} accent="Exceptional" /></At>
+      <At y={782} x={20} r={20}><Line text="Have an Exceptional Year Ahead" at={BAR / 2} size={64} accent="Exceptional" hot={C.blue} /></At>
       <AbsoluteFill style={{background: C.white, opacity: 0.9 * Math.exp(-f / 3)}} />
     </AbsoluteFill>
   );
@@ -184,6 +205,7 @@ const End: React.FC = () => {
   const p = seg(f, 0, 26);
   return (
     <Studio>
+      <Plate name="yard" scale={1.1 - f * 0.0004} />
       <Three build={endStage} cuts={['jlg']} />
       <Img src={staticFile('logo.png')} style={{position: 'absolute', left: 110, top: 112, width: 860, opacity: p, transform: `scale(${mix(0.94, 1, p)})`}} />
       <At y={352}><Line text="We’re Ready for More." at={22} size={80} accent="More." /></At>

@@ -6,13 +6,13 @@ import cutouts from './cutouts.json';
 import {C, HEIGHT, WIDTH} from './theme';
 import {loadFont3D} from './type3d';
 
-export type Stage = {scene: THREE.Scene; camera: THREE.PerspectiveCamera; font: opentype.Font; cut: (name: keyof typeof cutouts, height: number) => THREE.Mesh; paint: (color: string, rough?: number) => THREE.MeshPhysicalMaterial; key: THREE.DirectionalLight};
+export type Stage = {scene: THREE.Scene; camera: THREE.PerspectiveCamera; font: opentype.Font; cut: (name: keyof typeof cutouts, height: number) => THREE.Mesh; paint: (color: string, rough?: number) => THREE.MeshPhysicalMaterial; key: THREE.DirectionalLight; wall: THREE.Mesh; hall?: THREE.Mesh};
 // Called once; returns the pose function for local time t (in frames).
 export type Build = (s: Stage) => (t: number) => void;
 
-const loadTex = (name: string) =>
+const loadTex = (path: string) =>
   new Promise<THREE.Texture>((res, rej) =>
-    new THREE.TextureLoader().load(staticFile(`cut/${name}.webp`), (t) => {
+    new THREE.TextureLoader().load(staticFile(path), (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 8;
       res(t);
@@ -43,7 +43,7 @@ const studio = (r: THREE.WebGLRenderer) => {
   return t;
 };
 
-export const Three: React.FC<{build: Build; cuts: (keyof typeof cutouts)[]; samples?: (t: number) => number; lead?: number}> = ({build, cuts, samples, lead = 0}) => {
+export const Three: React.FC<{build: Build; cuts: (keyof typeof cutouts)[]; samples?: (t: number) => number; lead?: number; hall?: boolean}> = ({build, cuts, samples, lead = 0, hall}) => {
   const t = useCurrentFrame() - lead;
   const ref = useRef<HTMLCanvasElement>(null);
   const [handle] = useState(() => delayRender('3D stage', {timeoutInMilliseconds: 120000}));
@@ -74,7 +74,7 @@ export const Three: React.FC<{build: Build; cuts: (keyof typeof cutouts)[]; samp
     wall.receiveShadow = true;
     scene.add(wall);
     let dead = false;
-    Promise.all([loadFont3D(), ...cuts.map(loadTex)]).then(([font, ...tex]) => {
+    Promise.all([loadFont3D(), ...cuts.map((c) => loadTex(`cut/${c}.webp`)), ...(hall ? [loadTex('bg/hall.webp')] : [])]).then(([font, ...tex]) => {
       if (dead) return;
       const cut: Stage['cut'] = (name, height) => {
         const m = cutouts[name];
@@ -96,7 +96,13 @@ export const Three: React.FC<{build: Build; cuts: (keyof typeof cutouts)[]; samp
         return mesh;
       };
       const paint: Stage['paint'] = (color, rough = 0.3) => new THREE.MeshPhysicalMaterial({color, roughness: rough, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12});
-      const pose = build({scene, camera, font: font as opentype.Font, cut, paint, key});
+      let room: THREE.Mesh | undefined;
+      if (hall) {
+        room = new THREE.Mesh(new THREE.PlaneGeometry(1672 / 941, 1), new THREE.MeshBasicMaterial({map: tex[cuts.length] as THREE.Texture, transparent: true, toneMapped: false, depthWrite: false}));
+        room.renderOrder = -5;
+        scene.add(room);
+      }
+      const pose = build({scene, camera, font: font as opentype.Font, cut, paint, key, wall, hall: room});
       const ctx = ref.current!.getContext('2d')!;
       setDraw(() => (time: number) => {
         const n = samples ? samples(time) : 1;
