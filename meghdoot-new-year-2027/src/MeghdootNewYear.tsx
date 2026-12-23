@@ -1,9 +1,12 @@
 import React from 'react';
+import * as THREE from 'three';
 import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {DeepPhoto, type View} from './DeepPhoto';
 import {Three, studioBackground} from './Three';
-import {HIT, breakthrough, endStage, finale, finaleBlur, numbers, numbersBlur, opening, people} from './stages';
-import {BAR, BEAT, C, COND, TEXT, TOTAL_FRAMES} from './theme';
+import {Dawn} from './Dawn';
+import {STATES, ZOOM, jamnagar, labelPos, mapCamera, popAt, popEase} from './india';
+import {GAP, breakthrough, endStage, finale, finaleBlur, newYear, numbers, numbersBlur, opening, people} from './stages';
+import {BAR, BEAT, C, COND, HEIGHT, TEXT, TOTAL_FRAMES, WIDTH} from './theme';
 import {At, Line, Logo, clamp, inn, io, mix, out, seg} from './ui';
 
 const Studio: React.FC<{children?: React.ReactNode}> = ({children}) => <AbsoluteFill style={{background: studioBackground}}>{children}</AbsoluteFill>;
@@ -12,7 +15,7 @@ const lerp = (a: View, b: View, p: number): View => ({x: mix(a.x, b.x, p), y: mi
 const Opening: React.FC = () => (
   <Studio>
     <Three build={opening} cuts={[]} />
-    <At y={1160}><Line text="What a year." at={98} size={92} /></At>
+    <At y={1160}><Line text="What a Year." at={98} size={92} /></At>
   </Studio>
 );
 
@@ -48,29 +51,66 @@ const Breakthrough: React.FC = () => (
   </Studio>
 );
 
-const STATES = ['Maharashtra', 'Gujarat', 'Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Chhattisgarh', 'Madhya Pradesh', 'Jharkhand', 'Odisha'];
-const Numbers: React.FC = () => {
-  const f = useCurrentFrame();
-  const cap = ['machines in our fleet', 'new machines this year', 'project sites supported', 'growth over 2025'];
-  const s = f - 4 * BAR;
+// The nine states: name tags follow the 3D map, a counter follows the pops.
+const MapWords: React.FC = () => {
+  const u = useCurrentFrame() - 4 * BAR;
+  if (u < 0) return null;
+  const x = 4 * GAP;
+  const cam = new THREE.PerspectiveCamera(30, WIDTH / HEIGHT, 0.1, 100);
+  const m = mapCamera(u, x);
+  cam.position.copy(m.pos);
+  cam.lookAt(m.look);
+  cam.updateMatrixWorld();
+  const px = (v: THREE.Vector3) => {
+    const q = v.clone().project(cam);
+    return [(q.x * 0.5 + 0.5) * WIDTH, (0.5 - q.y * 0.5) * HEIGHT];
+  };
+  const n = STATES.filter((_, i) => u >= popAt(i)).length;
+  const gone = seg(u, ZOOM - 12, ZOOM - 2, inn);
+  const [jx, jy] = px(jamnagar(x));
+  const ring = (u - ZOOM - 27) / 26;
   return (
-    <Studio>
-      <Three build={numbers} cuts={['jlg', 'sany', 'green', 'eicher', 'tata', 'truck']} samples={numbersBlur} />
-      {cap.map((c, i) => (
-        <Sequence key={c} from={i * BAR} durationInFrames={BAR} layout="none"><At y={1200}><Line text={c} at={8} until={BAR - 5} size={76} /></At></Sequence>
-      ))}
-      {s > 0 && (
-        <div style={{position: 'absolute', left: 60, top: 96}}>
-          {STATES.map((n, i) => {
-            const p = seg(s, 6 + i * 3, 22 + i * 3);
-            return <div key={n} style={{fontFamily: TEXT, fontWeight: 600, fontSize: 60, lineHeight: 1.18, letterSpacing: '-0.03em', color: C.ink, opacity: p, transform: `translateX(${(1 - p) * -70}px)`}}>{n}</div>;
-          })}
-        </div>
+    <>
+      {gone < 1 && STATES.map((name, i) => {
+        const p = popEase(u, i);
+        const [lx, ly] = px(labelPos(i, x));
+        return p > 0 && (
+          <div key={name} style={{position: 'absolute', left: lx, top: ly, transform: `translate(-50%, -50%) scale(${0.6 + 0.4 * p})`, opacity: p * (1 - gone), background: C.white, color: C.ink, fontFamily: TEXT, fontWeight: 600, fontSize: 32, letterSpacing: '-0.02em', padding: '7px 16px 9px', borderRadius: 30, whiteSpace: 'nowrap', boxShadow: '0 6px 20px rgba(20,26,40,0.24)'}}>{name}</div>
+        );
+      })}
+      {n > 0 && gone < 1 && (
+        <At y={1118}>
+          <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 26, opacity: 1 - gone}}>
+            <span style={{fontFamily: COND, fontWeight: 900, fontSize: 210, lineHeight: 0.9, color: C.orange}}>{n}</span>
+            <span style={{fontFamily: TEXT, fontWeight: 600, fontSize: 76, lineHeight: 1, letterSpacing: '-0.03em', color: C.ink}}>{n === 1 ? 'State' : 'States'}<br />Across India</span>
+          </div>
+        </At>
       )}
-      <Sequence from={4 * BAR} layout="none"><At y={1212}><Line text="9 states. On the move." at={14} size={76} accent="9 states." /></At></Sequence>
-    </Studio>
+      {u > ZOOM && (
+        <>
+          <div style={{opacity: seg(u, ZOOM, ZOOM + 24)}}>{lightBase(760)}</div>
+          {ring > 0 && ring < 1 && <div style={{position: 'absolute', left: jx, top: jy, width: 420 * out(ring), height: 250 * out(ring), transform: 'translate(-50%, -50%)', borderRadius: '50%', border: `6px solid ${C.white}`, opacity: 1 - ring}} />}
+          <At y={965} x={20} r={20}>
+            <Line text="Landmark Project" at={4 * BAR + ZOOM + 14} size={48} weight={500} color={C.muted} />
+            <div style={{height: 10}} />
+            <Line text="Reliance New Energy Project" at={4 * BAR + ZOOM + 20} size={74} />
+            <Line text="Jamnagar" at={4 * BAR + ZOOM + 29} size={150} accent="Jamnagar" />
+          </At>
+        </>
+      )}
+    </>
   );
 };
+
+const Numbers: React.FC = () => (
+  <Studio>
+    <Three build={numbers} cuts={['jlg', 'sany', 'green', 'eicher', 'tata']} samples={numbersBlur} />
+    {['Machines in Our Fleet', 'New Machines This Year', 'Project Sites Supported', 'Growth Over 2025'].map((c, i) => (
+      <Sequence key={c} from={i * BAR} durationInFrames={BAR} layout="none"><At y={1200} x={20} r={20}><Line text={c} at={8} until={BAR - 5} size={76} /></At></Sequence>
+    ))}
+    <MapWords />
+  </Studio>
+);
 
 const Airport: React.FC = () => {
   const f = useCurrentFrame();
@@ -80,34 +120,19 @@ const Airport: React.FC = () => {
       <DeepPhoto name="airport" view={lerp({x: 0.5, y: 0.5, h: 0.93, ox: -0.02, oy: 0.008}, {x: 0.5, y: 0.5, h: 0.9, ox: 0.02, oy: -0.008}, f / 160)} fadeTop={0.26} focus={0.55} reveal={r >= 1 ? 1 : r} revealAt={[0.42, 0.85]} />
       <div style={{position: 'absolute', left: 490, top: 470, width: 700, height: 520, background: 'radial-gradient(closest-side, rgba(12,18,30,0.5), rgba(12,18,30,0))', opacity: seg(f, 58, 80)}} />
       <At y={560} x={590} r={30}>
-        <Line text="Our proudest moment." at={62} size={48} weight={500} color={C.white} align="left" shadow />
+        <Line text="Our Proudest Moment" at={62} size={48} weight={500} color={C.white} align="left" shadow />
         <div style={{height: 18}} />
-        <Line text="Hired again at Navi Mumbai Airport." at={74} size={82} color={C.white} align="left" shadow />
+        <Line text="Hired Again at Navi Mumbai Airport" at={74} size={82} color={C.white} align="left" shadow />
       </At>
       <div style={{opacity: seg(f, 40, 60)}}><Logo /></div>
     </Studio>
   );
 };
 
-const Jamnagar: React.FC = () => {
-  const f = useCurrentFrame();
-  return (
-    <AbsoluteFill>
-      <DeepPhoto name="jamnagar" view={lerp({x: 0.5, y: 0.52, h: 0.92, oy: 0.025}, {x: 0.47, y: 0.55, h: 0.8, oy: -0.025}, f / BAR)} />
-      {lightBase(600)}
-      <At y={1052} x={20} r={20}>
-        <Line text="Reliance New Energy Project" at={2} size={74} />
-        <Line text="Jamnagar" at={12} size={150} accent="Jamnagar" />
-      </At>
-      <Logo white />
-    </AbsoluteFill>
-  );
-};
-
 const People: React.FC = () => (
   <Studio>
     <Three build={people} cuts={['crew']} />
-    {[['Raju Sahu', '22 years with the Meghdoot family'], ['L. Shete', '46 years with the Meghdoot family']].map(([n, s], i) => (
+    {[['Raju Sahu', '22 Years with the Meghdoot Family'], ['L. Shete', '46 Years with the Meghdoot Family']].map(([n, s], i) => (
       <Sequence key={n} from={i * BAR} durationInFrames={BAR} layout="none">
         <At y={92}>
           <Line text={n} at={i ? 8 : 4} until={i ? undefined : BAR - 6} size={116} />
@@ -126,26 +151,31 @@ const Thanks: React.FC = () => {
       <DeepPhoto name="cheer" view={lerp({x: 0.56, y: 0.53, h: 0.94, ox: -0.02, oy: 0.03}, {x: 0.54, y: 0.56, h: 0.8, ox: 0.02, oy: -0.03}, f / BAR)} />
       <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 720, background: `linear-gradient(to bottom, ${C.light} 0%, ${C.light} 56%, rgba(244,244,246,0) 100%)`}} />
       <At y={130}>
-        <Line text="Thank you" at={0} size={200} accent="Thank you" />
-        <Line text="to every customer, for your trust." at={10} size={62} />
+        <Line text="Thank You" at={0} size={200} accent="Thank You" />
+        <Line text="To Every Customer, for Your Trust" at={10} size={62} />
       </At>
     </AbsoluteFill>
   );
 };
 
-const Finale: React.FC = () => {
+const Finale: React.FC = () => (
+  <Studio>
+    <Three build={finale} cuts={[]} samples={finaleBlur} />
+    <At y={1140}><Line text="One Last Lift." at={2} until={BAR - 2} size={104} /></At>
+  </Studio>
+);
+
+const NewYear: React.FC = () => {
   const f = useCurrentFrame();
-  const k = f - HIT;
+  const p = seg(f, 4, 26);
   return (
-    <Studio>
-      <Three build={finale} cuts={['sany', 'spider', 'team']} samples={finaleBlur} />
-      <At y={1140}><Line text="One last lift." at={2} until={HIT - 2} size={104} /></At>
-      <Sequence from={HIT} layout="none">
-        <At y={110} x={20} r={20}><Line text="Happy New Year" at={9} until={BAR} size={128} /></At>
-        <At y={72} x={90} r={90}><Sequence from={BAR} layout="none"><Line text="Have an exceptional year ahead." at={0} size={92} accent="exceptional" /></Sequence></At>
-      </Sequence>
-      <AbsoluteFill style={{background: C.white, opacity: k < 0 ? 0 : 0.8 * Math.exp(-k / 3)}} />
-    </Studio>
+    <AbsoluteFill>
+      <Dawn />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 78, textAlign: 'center', whiteSpace: 'nowrap', fontFamily: COND, fontWeight: 900, fontSize: 148, lineHeight: 1, letterSpacing: '0.005em', color: C.ink, opacity: Math.min(1, p * 1.5), transform: `translateY(${(1 - p) * -50}px)`}}>HAPPY NEW YEAR</div>
+      <Three build={newYear} cuts={['team']} samples={(t) => (t < 14 ? 6 : 1)} />
+      <At y={782} x={20} r={20}><Line text="Have an Exceptional Year Ahead" at={BAR / 2} size={64} accent="Exceptional" /></At>
+      <AbsoluteFill style={{background: C.white, opacity: 0.9 * Math.exp(-f / 3)}} />
+    </AbsoluteFill>
   );
 };
 
@@ -156,7 +186,7 @@ const End: React.FC = () => {
     <Studio>
       <Three build={endStage} cuts={['jlg']} />
       <Img src={staticFile('logo.png')} style={{position: 'absolute', left: 110, top: 112, width: 860, opacity: p, transform: `scale(${mix(0.94, 1, p)})`}} />
-      <At y={352}><Line text="We’re ready for more." at={22} size={80} accent="more." /></At>
+      <At y={352}><Line text="We’re Ready for More." at={22} size={80} accent="More." /></At>
     </Studio>
   );
 };
@@ -166,13 +196,13 @@ const SCENES: [number, number, React.ReactNode, boolean][] = [
   [0, 2, <Opening />, false],
   [2, 1, <Details />, false],
   [3, 2, <Breakthrough />, false],
-  [5, 5, <Numbers />, false],
-  [10, 2, <Airport />, false],
-  [12, 1, <Jamnagar />, false],
-  [13, 2, <People />, false],
-  [15, 1, <Thanks />, false],
-  [16, 3, <Finale />, false],
-  [19, 2, <End />, false],
+  [5, 7, <Numbers />, false],
+  [12, 2, <Airport />, false],
+  [14, 2, <People />, false],
+  [16, 1, <Thanks />, false],
+  [17, 1, <Finale />, false],
+  [18, 2, <NewYear />, false],
+  [20, 2, <End />, false],
 ];
 
 const Sfx: React.FC<{at: number; file: string; v: number; len?: number}> = ({at, file, v, len = 120}) => (
@@ -187,7 +217,7 @@ export const MeghdootNewYear: React.FC = () => (
         {logo && <Logo />}
       </Sequence>
     ))}
-    <Audio startFrom={1} src={staticFile('audio/the_journey_edit.mp3')} volume={(f) => interpolate(f, [0, 2, 17 * BAR - 2, 17 * BAR, TOTAL_FRAMES - 30, TOTAL_FRAMES - 1], [0, 0.52, 0.52, 0.6, 0.6, 0], clamp)} />
+    <Audio startFrom={1} src={staticFile('audio/the_journey_edit.mp3')} volume={(f) => interpolate(f, [0, 2, 18 * BAR - 2, 18 * BAR, TOTAL_FRAMES - 30, TOTAL_FRAMES - 1], [0, 0.73, 0.73, 0.85, 0.85, 0], clamp)} />
     <Sfx at={62} file="whoosh" v={0.4} />
     {[0, 1, 2].map((b) => <Sfx key={b} at={2 * BAR + b * BEAT} file="thump" v={0.5} />)}
     <Sfx at={3 * BAR - 26} file="suck" v={0.5} len={26} />
@@ -198,15 +228,17 @@ export const MeghdootNewYear: React.FC = () => (
     <Sfx at={5 * BAR} file="impact" v={0.5} />
     {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR - 8} file="whip" v={0.45} />)}
     {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR + 2} file="thump" v={0.5} />)}
-    <Sfx at={10 * BAR + 24} file="whoosh" v={0.45} />
-    <Sfx at={12 * BAR} file="impact" v={0.4} />
-    <Sfx at={13 * BAR} file="thump" v={0.5} />
-    <Sfx at={14 * BAR - 8} file="whoosh" v={0.35} />
-    <Sfx at={15 * BAR} file="impact" v={0.35} />
-    <Sfx at={16 * BAR + 2} file="steel" v={0.3} />
-    <Sfx at={16 * BAR} file="riser" v={0.5} len={BAR} />
-    <Sfx at={17 * BAR} file="impact" v={0.9} />
-    <Sfx at={17 * BAR} file="steel" v={0.5} />
-    <Sfx at={19 * BAR} file="thump" v={0.45} />
+    {STATES.map((n, i) => <Sfx key={n} at={9 * BAR + popAt(i)} file="thump" v={0.32} len={40} />)}
+    <Sfx at={11 * BAR - 8} file="whoosh" v={0.45} />
+    <Sfx at={11 * BAR + 27} file="impact" v={0.4} />
+    <Sfx at={12 * BAR + 24} file="whoosh" v={0.45} />
+    <Sfx at={14 * BAR} file="thump" v={0.5} />
+    <Sfx at={15 * BAR - 8} file="whoosh" v={0.35} />
+    <Sfx at={16 * BAR} file="impact" v={0.35} />
+    <Sfx at={17 * BAR + 2} file="steel" v={0.3} />
+    <Sfx at={17 * BAR} file="riser" v={0.5} len={BAR} />
+    <Sfx at={18 * BAR} file="impact" v={0.9} />
+    <Sfx at={18 * BAR} file="steel" v={0.5} />
+    <Sfx at={20 * BAR} file="thump" v={0.45} />
   </AbsoluteFill>
 );

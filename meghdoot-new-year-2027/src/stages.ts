@@ -3,6 +3,7 @@ import {random} from 'remotion';
 import {BAR, C} from './theme';
 import {type Build} from './Three';
 import {type3D} from './type3d';
+import {india, mapCamera} from './india';
 import {inOut, inn, io, mix, out, seg} from './ui';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -89,16 +90,16 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
   };
   add(0, type3D(font, '292', 2.66, 1.62, 0.34, blue), 0, 1.36, -0.95);
   add(1, type3D(font, '+38', 2.62, 1.62, 0.34, orange), 0, 1.3, -0.95);
-  add(2, type3D(font, '26', 2.3, 1.95, 0.34, blue), 0, 0.98, -0.95);
+  add(2, type3D(font, '26', 2.3, 1.72, 0.34, blue), 0, 1.24, -0.95);
   add(3, type3D(font, '2×', 2.4, 1.62, 0.34, blue), 0, 1.34, -0.95);
-  add(4, type3D(font, '9', 1.34, 2.15, 0.34, orange), 0.66, 0.74, -0.95);
+  const map = india(paint, 4 * GAP);
+  scene.add(map.group);
   const jlg = add(0, cut('jlg', 1.8), 0, 0, 0.35);
   const sany = add(1, cut('sany', 2.5), 0, -0.06, 0.35);
-  const green = add(2, cut('green', 1.14), 0, -0.02, 0.35);
+  const green = add(2, cut('green', 1.5), 0, -0.1, 0.35);
   const j2 = add(3, cut('tata', 0.8), 0, 0, 0.3);
   const j1 = add(3, cut('eicher', 0.98), 0, 0, 0.6);
   j2.renderOrder = 9;
-  const truck = add(4, cut('truck', 0.8), 0, -0.04, 0.6);
   return (t) => {
     let x = 0;
     for (let k = 1; k < 5; k++) x += GAP * seg(t, k * BAR - 13, k * BAR + 11, inOut);
@@ -117,8 +118,13 @@ export const numbers: Build = ({scene, camera, font, paint, key, cut}) => {
     j1.position.set(3 * GAP + mix(0.1, -0.48, d), mix(0.1, -0.1, d), 0.6);
     j2.position.set(3 * GAP + mix(0.1, 0.44, d), mix(0.2, 0.74, d), 0.3);
     j2.visible = d > 0.02;
-    truck.visible = t > 4 * BAR + 3;
-    truck.position.x = 4 * GAP + mix(-3.0, 0.0, seg(t, 4 * BAR + 3, 4 * BAR + 48, out));
+    map.pose(t - 4 * BAR);
+    if (i === 4) {
+      const m = mapCamera(t - 4 * BAR, x);
+      camera.position.copy(m.pos);
+      camera.lookAt(m.look);
+      light(key, camera.position.x, 1.4);
+    }
   };
 };
 export const numbersBlur = (t: number) => ([1, 2, 3, 4].some((k) => t > k * BAR - 10 && t < k * BAR + 6) ? 16 : 1);
@@ -196,19 +202,6 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
   const H = hook(paint);
   scene.add(H.g);
   light(key, 0, 1.4);
-  const sany = cut('sany', 3.1);
-  const spider = cut('spider', 3.2);
-  const team = cut('team', 0.94);
-  sany.renderOrder = spider.renderOrder = 8;
-  scene.add(sany, spider, team);
-  const N = 260;
-  const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.075, 0.045), new THREE.MeshBasicMaterial({side: THREE.DoubleSide, toneMapped: false}), N);
-  const cols = [C.orange, C.blue, '#FFB48E', '#9BD3EE', '#FFFFFF'];
-  for (let i = 0; i < N; i++) conf.setColorAt(i, new THREE.Color(cols[i % 5]));
-  conf.renderOrder = 20;
-  conf.frustumCulled = false;
-  scene.add(conf);
-  const o = new THREE.Object3D();
   return (t) => {
     const k = t - HIT;
     // 6 comes forward, then up and away
@@ -230,29 +223,53 @@ export const finale: Build = ({scene, camera, font, paint, key, cut}) => {
     H.g.visible = k < 14;
     H.g.position.set(b.children[1].position.x, Y0 + CAP + load.position.y + 0.02 + free * 4, -0.95 + 0.2 + (up < 1 ? six.position.z : seven.position.z));
     H.slings.visible = k < 2;
-    // everyone arrives on the hit
-    const e = seg(k, 0, 24);
-    sany.position.set(mix(-4.2, -0.5, e), -0.12, -1.02);
-    spider.position.set(mix(4.2, 0.84, e), -0.12, -1.0);
-    team.position.set(mix(0.15, 0, k / 160), mix(-2.6, -0.4, seg(k, 2, 26)), 1.25);
-    const s = shake(t, HIT, 0.07);
-    const back = seg(k, 0, 30);
-    camera.position.set(mix(0.25, -0.1, Math.min(1, t / HIT)) * (1 - back) + mix(-0.08, 0.08, Math.max(0, k) / 160) * back + s, mix(1.62, 1.68, back) + s, mix(7.4 - t * 0.004, 9.4 - Math.max(0, k) * 0.0035, back));
-    camera.lookAt(0, mix(1.42, 1.58, back), -0.4);
-    conf.visible = k > 0;
+    camera.position.set(mix(0.25, -0.1, t / HIT), 1.62, 7.4 - t * 0.004);
+    camera.lookAt(0, 1.42, -0.4);
+  };
+};
+export const finaleBlur = (t: number) => (t > 24 && t < 52 ? 4 : 1);
+
+// --- 2027: one clean line, the team in front of it
+export const newYear: Build = ({scene, camera, font, paint, key, cut}) => {
+  const a = type3D(font, '20', 1.36, 1.5, 0.36, paint(C.orange, 0.2));
+  const b = type3D(font, '27', 1.36, 1.5, 0.36, paint(C.blue, 0.2));
+  a.position.set(-0.7, 1.06, -0.6);
+  b.position.set(0.7, 1.06, -0.6);
+  scene.add(a, b);
+  const digits = [...a.children, ...b.children];
+  digits.forEach((d) => (d.castShadow = d.receiveShadow = false)); // open sky behind them
+  const team = cut('team', 0.85);
+  team.castShadow = false;
+  scene.add(team);
+  light(key, 0, 1.6);
+  const N = 90;
+  const conf = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.07, 0.042), new THREE.MeshBasicMaterial({side: THREE.DoubleSide, toneMapped: false}), N);
+  const cols = [C.orange, C.blue, '#F7A81B', '#FFFFFF'];
+  for (let i = 0; i < N; i++) conf.setColorAt(i, new THREE.Color(cols[i % 4]));
+  conf.renderOrder = 20;
+  conf.frustumCulled = false;
+  scene.add(conf);
+  const o = new THREE.Object3D();
+  return (k) => {
+    digits.forEach((d, i) => {
+      const p = seg(k, i * 1.5 - 2, i * 1.5 + 18);
+      d.position.z = (1 - p) * 2.6;
+      d.rotation.y = (1 - p) * (i - 1.5) * 0.5;
+    });
+    team.position.set(0, mix(-2.4, -0.46, seg(k, 6, 32)), 0.7);
+    const s = shake(k, 0, 0.06);
+    camera.position.set(mix(-0.22, 0.22, k / 160) + s, 1.25 + s, 7.65 - k * 0.0025);
+    camera.lookAt(0, 1.25, -0.3);
     for (let i = 0; i < N; i++) {
       const r = (n: string) => random(n + i);
-      const side = i % 2 ? 1 : -1;
-      const drag = 1 - Math.exp(-Math.max(0, k) / 11);
-      o.position.set(side * (2.3 - (0.5 + r('x') * 2.9) * drag) + Math.sin(k * 0.07 + i) * 0.1, -0.4 + (1.6 + r('y') * 3.4) * drag - Math.max(0, k - 6) * (0.011 + r('v') * 0.012), -0.2 + r('z') * 2.4);
-      o.rotation.set(k * 0.14 * (0.5 + r('a')) + i, k * 0.1 * (0.5 + r('b')), i);
+      o.position.set((r('x') - 0.5) * 4.2 + Math.sin(k * 0.06 + i) * 0.12, 3.6 + r('y') * 3.4 - k * (0.022 + r('v') * 0.016), -0.1 + r('z') * 2);
+      o.rotation.set(k * 0.12 * (0.5 + r('a')) + i, k * 0.09 * (0.5 + r('b')), i);
       o.updateMatrix();
       conf.setMatrixAt(i, o.matrix);
     }
     conf.instanceMatrix.needsUpdate = true;
   };
 };
-export const finaleBlur = (t: number) => ((t > 24 && t < 52) || (t > HIT && t < HIT + 9) ? 9 : 1);
 
 export const endStage: Build = ({scene, camera, key, cut}) => {
   const j = cut('jlg', 2.25);
