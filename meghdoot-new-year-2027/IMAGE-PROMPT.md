@@ -1,12 +1,15 @@
-Go to gemini.google.com and use its image generation to create 6 background images for a company New Year video. Work through them one at a time.
+Go to chatgpt.com and use its image generation to create 6 background images for a company New Year video. Work through them one at a time.
 
 RULES FOR EVERY IMAGE
 - Photorealistic, high-end commercial photography, bright and airy, soft natural light, sharp and clean.
 - Colour mood: soft whites and light greys (#F4F4F6), a warm orange glow (#F1682B), a hint of clear blue (#0585C3). Never dark, never moody, no night scenes.
 - These are EMPTY backgrounds. No people, no cranes or vehicles in the foreground, no text, no letters, no numbers, no logos, no signs, no flags, no watermarks, no borders. I will add real photos and text on top.
-- Use the highest resolution offered. Start a new chat for each image so the styles do not mix.
+- Use the highest quality offered. Start a new chat for each image so the styles do not mix.
+- Shape: ask for the shape given. If ChatGPT makes a taller or wider picture than that, it is fine: keep it, and never crop or stretch it.
+- Send the text in quotes exactly as written, starting with "Create an image:".
 - After each image, check it against these rules. If it breaks one, ask for a corrected version, up to 3 tries. Keep the best.
 - Download the full-size image and give it the file name shown. If you cannot rename it, tell me which download is which.
+- If ChatGPT says the image limit is reached, stop, tell me which images are done and when it says I can continue.
 - If the site asks for a payment, a sign-in or accepting terms, stop and ask me.
 
 IMAGE 1: 01-new-year-sky (portrait 4:5)
