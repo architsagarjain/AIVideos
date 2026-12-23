@@ -176,7 +176,7 @@ const SCENES: [number, number, React.ReactNode, boolean][] = [
 ];
 
 const Sfx: React.FC<{at: number; file: string; v: number; len?: number}> = ({at, file, v, len = 120}) => (
-  <Sequence from={Math.round(at)} durationInFrames={Math.min(len, TOTAL_FRAMES - Math.round(at))} name={file} layout="none"><Audio src={staticFile(`audio/${file}.wav`)} volume={v} /></Sequence>
+  <Sequence from={Math.round(at)} durationInFrames={Math.min(len, TOTAL_FRAMES - Math.round(at))} name={file} layout="none"><Audio src={staticFile(`audio/${file}.wav`)} volume={v * 0.6} /></Sequence>
 );
 
 export const MeghdootNewYear: React.FC = () => (
@@ -187,7 +187,7 @@ export const MeghdootNewYear: React.FC = () => (
         {logo && <Logo />}
       </Sequence>
     ))}
-    <Audio src={staticFile('audio/the_journey_edit.mp3')} volume={(f) => interpolate(f, [0, 2, 17 * BAR - 2, 17 * BAR, TOTAL_FRAMES - 30, TOTAL_FRAMES - 1], [0, 0.86, 0.86, 1, 1, 0], clamp)} />
+    <Audio startFrom={1} src={staticFile('audio/the_journey_edit.mp3')} volume={(f) => interpolate(f, [0, 2, 17 * BAR - 2, 17 * BAR, TOTAL_FRAMES - 30, TOTAL_FRAMES - 1], [0, 0.52, 0.52, 0.6, 0.6, 0], clamp)} />
     <Sfx at={62} file="whoosh" v={0.4} />
     {[0, 1, 2].map((b) => <Sfx key={b} at={2 * BAR + b * BEAT} file="thump" v={0.5} />)}
     <Sfx at={3 * BAR - 26} file="suck" v={0.5} len={26} />
