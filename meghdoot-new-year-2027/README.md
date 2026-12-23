@@ -1,13 +1,16 @@
-# Meghdoot: 2026 year in review and New Year 2027 wish
+# Meghdoot: 2026 year in review and New Year 2027 film
 
-4:5 social video (1080x1350, 30 fps, 52.8 s) built with Remotion.
+4:5 launch-style film (1080x1350, 30 fps, 54.9 s) built with Remotion and three.js.
 
-- `src/MeghdootNewYear.tsx`: timeline, transitions and sound cues
-- `src/scenes.tsx`: the scenes and all on-screen text
-- `src/kit.tsx`: photo, text, crane hook, road and confetti pieces
-- `src/theme.ts`: brand colours, fonts, beat grid
+- `src/MeghdootNewYear.tsx`: timeline, on-screen words, sound cues
+- `src/stages.ts`: the 3D scenes (numerals, machines, crane hook, camera moves)
+- `src/Three.tsx`: light studio, shadows, motion blur
+- `src/DeepPhoto.tsx`: photos with depth (parallax from a depth map)
+- `public/cut`: machines and team cut out of the client's photos, with ground shadows
+- `public/deep`: full photos and their depth maps
 
-Render: `npm ci && REMOTION_BROWSER=<chrome-headless-shell> npm run render`
+Render: `npm ci && REMOTION_BROWSER=<chrome-headless-shell> npm run render` (software 3D, roughly 10-20 minutes on 4 cores)
 
-Music: "Driving Ambition" (Mixkit track 32, Mixkit Stock Music Free License, no credit needed),
-edited to 54 s so the track's lift lands on the 7 of 2027 (38.4 s) and it ends on its own ending.
+Music: "The Journey" by Ahjay Stelino (Mixkit Stock Music Free License, no credit needed), 90 BPM,
+edited on bar lines so the quiet bar falls under the last lift and the return lands on 2027 (45.3 s).
+Sound effects are synthesised for this film. Font: Archivo (SIL Open Font License).

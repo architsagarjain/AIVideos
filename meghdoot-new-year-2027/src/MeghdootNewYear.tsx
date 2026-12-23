@@ -1,84 +1,212 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Easing, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
-import {LEAD, LeadProvider, LogoPlate, Photo, Road, clamp} from './kit';
-import {Breakthrough, EndCard, Growth, HIT_T, LAND, Landmark, Opening, People, Proudest, Stat, States, Swap, ThankYou, Wish} from './scenes';
-import {BAR, BEAT, C, HEIGHT, HIT, TOTAL_FRAMES, WIDTH} from './theme';
+import {AbsoluteFill, Audio, Img, Sequence, interpolate, staticFile, useCurrentFrame} from 'remotion';
+import {DeepPhoto, type View} from './DeepPhoto';
+import {Three, studioBackground} from './Three';
+import {HIT, breakthrough, endStage, finale, finaleBlur, numbers, numbersBlur, opening, people} from './stages';
+import {BAR, BEAT, C, COND, TEXT, TOTAL_FRAMES} from './theme';
+import {At, Line, Logo, clamp, inn, io, mix, out, seg} from './ui';
 
-type Enter = 'none' | 'wipe' | 'hoist';
-const SCENES: {bar: number; enter: Enter; el: React.ReactNode}[] = [
-  {bar: 0, enter: 'none', el: <Opening />},
-  {bar: 2, enter: 'wipe', el: <Breakthrough />},
-  {bar: 3, enter: 'hoist', el: <Stat value={292} color={C.orange} hookX={350} label="machines in our fleet" accent={{fleet: C.orange}} pic={<Photo name="yard" h={820} fx={[72, 88]} fy={60} />} />},
-  {bar: 4, enter: 'hoist', el: <Stat value={38} prefix="+" color={C.blue} hookX={350} label="new machines joined us in 2026" accent={{new: C.blue}} pic={<Photo name="sany" h={820} fx={[72, 62]} fy={60} />} />},
-  {bar: 5, enter: 'hoist', el: <Stat value={26} color={C.orange} hookX={250} label="project sites supported" accent={{sites: C.orange}} pic={<Photo name="green" h={820} fx={[30, 62]} fy={60} />} />},
-  {bar: 6, enter: 'hoist', el: <Growth />},
-  {bar: 7, enter: 'wipe', el: <States />},
-  {bar: 8, enter: 'wipe', el: <Proudest />},
-  {bar: 10, enter: 'hoist', el: <Landmark />},
-  {bar: 11, enter: 'wipe', el: <People />},
-  {bar: 13, enter: 'wipe', el: <ThankYou />},
-  {bar: 14.5, enter: 'hoist', el: <Swap />},
-  {bar: 18, enter: 'wipe', el: <Wish />},
-  {bar: 20, enter: 'wipe', el: <EndCard />},
-];
-if (14.5 * BAR + HIT_T !== HIT) throw new Error('The 7 must land on the hit');
+const Studio: React.FC<{children?: React.ReactNode}> = ({children}) => <AbsoluteFill style={{background: studioBackground}}>{children}</AbsoluteFill>;
+const lerp = (a: View, b: View, p: number): View => ({x: mix(a.x, b.x, p), y: mix(a.y, b.y, p), h: mix(a.h, b.h, p), ox: mix(a.ox ?? 0, b.ox ?? 0, p), oy: mix(a.oy ?? 0, b.oy ?? 0, p)});
 
-// wipe: a diagonal sweep with orange and blue edges. hoist: the next page is lifted up from below.
-const Enter: React.FC<{type: Enter; children: React.ReactNode}> = ({type, children}) => {
+const Opening: React.FC = () => (
+  <Studio>
+    <Three build={opening} cuts={[]} />
+    <At y={1160}><Line text="What a year." at={98} size={92} /></At>
+  </Studio>
+);
+
+// One beat, one detail, one word.
+const Cut: React.FC<{photo: string; a: View; b: View; word?: string}> = ({photo, a, b, word}) => {
   const f = useCurrentFrame();
-  const p = interpolate(f, [0, LEAD + 4], [0, 1], {...clamp, easing: Easing.bezier(0.6, 0, 0.2, 1)});
-  if (type === 'none' || p === 1) return <AbsoluteFill>{children}</AbsoluteFill>;
-  if (type === 'hoist') {
-    return (
-      <AbsoluteFill style={{transform: `translateY(${(1 - p) * HEIGHT}px)`, boxShadow: '0 -20px 60px rgba(29,36,51,0.35)'}}>
-        {children}
-        <div style={{position: 'absolute', left: 0, right: 0, top: -14, height: 14, background: `linear-gradient(90deg, ${C.orange}, ${C.blue})`}} />
-      </AbsoluteFill>
-    );
-  }
-  const slant = 380;
-  const x = -slant - 140 + p * (WIDTH + slant + 140);
-  const poly = (o: number) => `polygon(0 0, ${x + slant + o}px 0, ${x + o}px 100%, 0 100%)`;
+  const p = f / BEAT;
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{background: C.blue, clipPath: poly(130)}} />
-      <AbsoluteFill style={{background: C.orange, clipPath: poly(70)}} />
-      <AbsoluteFill style={{clipPath: poly(0)}}>{children}</AbsoluteFill>
+      <DeepPhoto name={photo} view={lerp(a, b, 1 - Math.pow(1 - Math.min(1, p), 2))} />
+      {word && (
+        <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', background: 'rgba(16,22,36,0.16)'}}>
+          <div style={{fontFamily: COND, fontWeight: 900, fontSize: word.length > 3 ? 455 : 560, lineHeight: 0.8, letterSpacing: '-0.02em', color: C.white, textShadow: '0 20px 70px rgba(10,14,24,0.45)', transform: `scale(${mix(1.14, 1, out(Math.min(1, f / 9)))}, ${1.25 * mix(1.14, 1, out(Math.min(1, f / 9)))})`}}>{word}</div>
+        </AbsoluteFill>
+      )}
+    </AbsoluteFill>
+  );
+};
+const Details: React.FC = () => (
+  <>
+    <Sequence durationInFrames={BEAT}><Cut photo="wheel" a={{x: 0.42, y: 0.66, h: 0.62, ox: -0.02}} b={{x: 0.44, y: 0.7, h: 0.5, ox: 0.02}} word="IN" /></Sequence>
+    <Sequence from={BEAT} durationInFrames={BEAT}><Cut photo="lattice" a={{x: 0.5, y: 0.35, h: 0.5, oy: -0.02}} b={{x: 0.46, y: 0.28, h: 0.62, oy: 0.02}} word="ONE" /></Sequence>
+    <Sequence from={2 * BEAT} durationInFrames={BEAT}><Cut photo="drone" a={{x: 0.56, y: 0.44, h: 0.84, ox: -0.015}} b={{x: 0.55, y: 0.4, h: 0.68, ox: 0.015}} word="WORD" /></Sequence>
+    <Sequence from={3 * BEAT} durationInFrames={BEAT}><Cut photo="crew" a={{x: 0.52, y: 0.55, h: 0.62}} b={{x: 0.52, y: 0.55, h: 0.36}} /></Sequence>
+  </>
+);
+
+const Breakthrough: React.FC = () => (
+  <Studio>
+    <Three build={breakthrough} cuts={['boom']} samples={(t) => (t < 5 || (t > 16 && t < 25) || (t > 38 && t < 52) ? 8 : 1)} />
+  </Studio>
+);
+
+const STATES = ['Maharashtra', 'Gujarat', 'Karnataka', 'Tamil Nadu', 'Andhra Pradesh', 'Chhattisgarh', 'Madhya Pradesh', 'Jharkhand', 'Odisha'];
+const Numbers: React.FC = () => {
+  const f = useCurrentFrame();
+  const cap = ['machines in our fleet', 'new machines this year', 'project sites supported', 'growth over 2025'];
+  const s = f - 4 * BAR;
+  return (
+    <Studio>
+      <Three build={numbers} cuts={['jlg', 'sany', 'green', 'jlg2', 'truck']} samples={numbersBlur} />
+      {cap.map((c, i) => (
+        <Sequence key={c} from={i * BAR} durationInFrames={BAR} layout="none"><At y={1200}><Line text={c} at={8} until={BAR - 5} size={76} /></At></Sequence>
+      ))}
+      {s > 0 && (
+        <div style={{position: 'absolute', left: 60, top: 96}}>
+          {STATES.map((n, i) => {
+            const p = seg(s, 6 + i * 3, 22 + i * 3);
+            return <div key={n} style={{fontFamily: TEXT, fontWeight: 600, fontSize: 60, lineHeight: 1.18, letterSpacing: '-0.03em', color: C.ink, opacity: p, transform: `translateX(${(1 - p) * -70}px)`}}>{n}</div>;
+          })}
+        </div>
+      )}
+      <Sequence from={4 * BAR} layout="none"><At y={1212}><Line text="9 states. On the move." at={14} size={76} accent="9 states." /></At></Sequence>
+    </Studio>
+  );
+};
+
+const Airport: React.FC = () => {
+  const f = useCurrentFrame();
+  const r = seg(f, 20, 64, io);
+  return (
+    <Studio>
+      <DeepPhoto name="airport" view={lerp({x: 0.5, y: 0.53, h: 0.925, ox: -0.035, oy: 0.012}, {x: 0.49, y: 0.52, h: 0.84, ox: 0.035, oy: -0.012}, f / 160)} focus={0.55} reveal={r >= 1 ? 1 : r} revealAt={[0.42, 0.85]} />
+      <div style={{position: 'absolute', left: 490, top: 560, width: 700, height: 520, background: 'radial-gradient(closest-side, rgba(12,18,30,0.5), rgba(12,18,30,0))', opacity: seg(f, 58, 80)}} />
+      <At y={660} x={590} r={30}>
+        <Line text="Our proudest moment." at={62} size={48} weight={500} color={C.white} align="left" shadow />
+        <div style={{height: 18}} />
+        <Line text="Hired again at Navi Mumbai Airport." at={74} size={82} color={C.white} align="left" shadow />
+      </At>
+      {r >= 0.9 && <Logo white />}
+    </Studio>
+  );
+};
+
+const lightBase = (h: number) => <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: h, background: `linear-gradient(to top, ${C.light} 0%, ${C.light} 46%, rgba(244,244,246,0) 100%)`}} />;
+
+const Jamnagar: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <DeepPhoto name="jamnagar" view={lerp({x: 0.5, y: 0.52, h: 0.92, oy: 0.025}, {x: 0.47, y: 0.55, h: 0.8, oy: -0.025}, f / BAR)} />
+      {lightBase(600)}
+      <At y={1052} x={20} r={20}>
+        <Line text="Reliance New Energy Project" at={2} size={74} />
+        <Line text="Jamnagar" at={12} size={150} accent="Jamnagar" />
+      </At>
+      <Logo white />
     </AbsoluteFill>
   );
 };
 
-const Sfx: React.FC<{at: number; file: string; volume: number}> = ({at, file, volume}) => (
-  <Sequence from={at} durationInFrames={66} name={file}>
-    <Audio src={staticFile(`audio/${file}.wav`)} volume={volume} />
-  </Sequence>
+const People: React.FC = () => (
+  <Studio>
+    <Three build={people} cuts={['crew']} />
+    {[['Raju Sahu', '22 years with the Meghdoot family'], ['L. Shete', '46 years with the Meghdoot family']].map(([n, s], i) => (
+      <Sequence key={n} from={i * BAR} durationInFrames={BAR} layout="none">
+        <At y={92}>
+          <Line text={n} at={i ? 8 : 4} until={i ? undefined : BAR - 6} size={116} />
+          <div style={{height: 4}} />
+          <Line text={s} at={i ? 16 : 12} until={i ? undefined : BAR - 6} size={44} weight={500} color={C.muted} />
+        </At>
+      </Sequence>
+    ))}
+  </Studio>
+);
+
+const Thanks: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <DeepPhoto name="cheer" view={lerp({x: 0.56, y: 0.53, h: 0.94, ox: -0.02, oy: 0.03}, {x: 0.54, y: 0.56, h: 0.8, ox: 0.02, oy: -0.03}, f / BAR)} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 0, height: 720, background: `linear-gradient(to bottom, ${C.light} 0%, ${C.light} 56%, rgba(244,244,246,0) 100%)`}} />
+      <At y={130}>
+        <Line text="Thank you" at={0} size={200} accent="Thank you" />
+        <Line text="to every customer, for your trust." at={10} size={62} />
+      </At>
+    </AbsoluteFill>
+  );
+};
+
+const Finale: React.FC = () => {
+  const f = useCurrentFrame();
+  const k = f - HIT;
+  return (
+    <Studio>
+      <Three build={finale} cuts={['sany', 'spider', 'team']} samples={finaleBlur} />
+      <At y={1140}><Line text="One last lift." at={2} until={HIT - 2} size={104} /></At>
+      <Sequence from={HIT} layout="none">
+        <At y={110} x={20} r={20}><Line text="Happy New Year" at={9} until={BAR} size={128} /></At>
+        <At y={72} x={90} r={90}><Sequence from={BAR} layout="none"><Line text="Have an exceptional year ahead." at={0} size={92} accent="exceptional" /></Sequence></At>
+      </Sequence>
+      <AbsoluteFill style={{background: C.white, opacity: k < 0 ? 0 : 0.8 * Math.exp(-k / 3)}} />
+    </Studio>
+  );
+};
+
+const End: React.FC = () => {
+  const f = useCurrentFrame();
+  const p = seg(f, 0, 26);
+  return (
+    <Studio>
+      <Three build={endStage} cuts={['jlg']} />
+      <Img src={staticFile('logo.png')} style={{position: 'absolute', left: 110, top: 112, width: 860, opacity: p, transform: `scale(${mix(0.94, 1, p)})`}} />
+      <At y={352}><Line text="We’re ready for more." at={22} size={80} accent="more." /></At>
+    </Studio>
+  );
+};
+
+const SCENES: [number, number, React.ReactNode, boolean][] = [
+  // start bar, bars, scene, show the small colour logo
+  [0, 2, <Opening />, false],
+  [2, 1, <Details />, false],
+  [3, 2, <Breakthrough />, false],
+  [5, 5, <Numbers />, false],
+  [10, 2, <Airport />, false],
+  [12, 1, <Jamnagar />, false],
+  [13, 2, <People />, false],
+  [15, 1, <Thanks />, false],
+  [16, 3, <Finale />, false],
+  [19, 2, <End />, false],
+];
+
+const Sfx: React.FC<{at: number; file: string; v: number; len?: number}> = ({at, file, v, len = 120}) => (
+  <Sequence from={Math.round(at)} durationInFrames={Math.min(len, TOTAL_FRAMES - Math.round(at))} name={file} layout="none"><Audio src={staticFile(`audio/${file}.wav`)} volume={v} /></Sequence>
 );
 
 export const MeghdootNewYear: React.FC = () => (
   <AbsoluteFill style={{backgroundColor: C.light}}>
-    {SCENES.map((s, i) => {
-      const cut = s.bar * BAR;
-      const lead = s.enter === 'none' ? 0 : LEAD;
-      const next = SCENES[i + 1];
-      const end = next ? next.bar * BAR + 4 : TOTAL_FRAMES;
-      return (
-        <Sequence key={i} from={cut - lead} durationInFrames={end - cut + lead} name={`Bar ${s.bar}`}>
-          <LeadProvider value={lead}>
-            <Enter type={s.enter}>{s.el}</Enter>
-          </LeadProvider>
-        </Sequence>
-      );
-    })}
-    <Sequence durationInFrames={HIT + 20} name="Road"><Road /></Sequence>
-    <Sequence durationInFrames={20 * BAR - 8} name="Logo"><LogoPlate /></Sequence>
-
-    <Audio src={staticFile('audio/driving_ambition_edit.mp3')} volume={(f) => interpolate(f, [0, 3, TOTAL_FRAMES - 24, TOTAL_FRAMES - 2], [0, 1, 1, 0], clamp)} />
-    {SCENES.slice(1).map((s) => <Sfx key={s.bar} at={s.bar * BAR - 13} file="whoosh" volume={0.2} />)}
-    {[3, 4, 5, 6].map((b) => <Sfx key={b} at={b * BAR + LAND} file="clank" volume={0.2} />)}
-    {[2, 4].map((b) => <Sfx key={b} at={11 * BAR + b * BEAT} file="clank" volume={0.14} />)}
-    <Sfx at={2 * BAR} file="boom" volume={0.35} />
-    <Sfx at={14.5 * BAR + 24} file="clank" volume={0.2} />
-    <Sfx at={HIT} file="clank" volume={0.24} />
-    <Sfx at={HIT} file="boom" volume={0.4} />
+    {SCENES.map(([bar, len, el, logo], i) => (
+      <Sequence key={i} from={bar * BAR} durationInFrames={Math.min(len * BAR, TOTAL_FRAMES - bar * BAR)}>
+        {el}
+        {logo && <Logo />}
+      </Sequence>
+    ))}
+    <Audio src={staticFile('audio/the_journey_edit.mp3')} volume={(f) => interpolate(f, [0, 2, 17 * BAR - 2, 17 * BAR, TOTAL_FRAMES - 30, TOTAL_FRAMES - 1], [0, 0.86, 0.86, 1, 1, 0], clamp)} />
+    <Sfx at={62} file="whoosh" v={0.4} />
+    {[0, 1, 2].map((b) => <Sfx key={b} at={2 * BAR + b * BEAT} file="thump" v={0.5} />)}
+    <Sfx at={3 * BAR - 26} file="suck" v={0.5} len={26} />
+    <Sfx at={3 * BAR + 1} file="impact" v={0.75} />
+    <Sfx at={3 * BAR + 21} file="impact" v={0.55} />
+    <Sfx at={3 * BAR + 36} file="whoosh" v={0.45} />
+    <Sfx at={3 * BAR + 45} file="steel" v={0.45} />
+    <Sfx at={5 * BAR} file="impact" v={0.5} />
+    {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR - 8} file="whip" v={0.45} />)}
+    {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR + 2} file="thump" v={0.5} />)}
+    <Sfx at={10 * BAR + 24} file="whoosh" v={0.45} />
+    <Sfx at={12 * BAR} file="impact" v={0.4} />
+    <Sfx at={13 * BAR} file="thump" v={0.5} />
+    <Sfx at={14 * BAR - 8} file="whoosh" v={0.35} />
+    <Sfx at={15 * BAR} file="impact" v={0.35} />
+    <Sfx at={16 * BAR + 2} file="steel" v={0.3} />
+    <Sfx at={16 * BAR} file="riser" v={0.5} len={BAR} />
+    <Sfx at={17 * BAR} file="impact" v={0.9} />
+    <Sfx at={17 * BAR} file="steel" v={0.5} />
+    <Sfx at={19 * BAR} file="thump" v={0.45} />
   </AbsoluteFill>
 );
