@@ -82,7 +82,10 @@ const MapWords: React.FC = () => {
   const n = STATES.filter((_, i) => u >= popAt(i)).length;
   const gone = seg(u, ZOOM - 12, ZOOM - 2, inn);
   const [jx, jy] = px(jamnagar(x));
-  const ring = (u - ZOOM - 27) / 26;
+  // the photo springs out of the pin with a small overshoot
+  const cd = u - ZOOM - 22;
+  const card = cd < 0 ? 0 : 1 - Math.exp(-cd / 4) * Math.cos(cd * 0.32);
+  const ring = (u - ZOOM - 20) / 26;
   return (
     <>
       {gone < 1 && STATES.map((name, i) => {
@@ -102,11 +105,20 @@ const MapWords: React.FC = () => {
       )}
       {u > ZOOM && (
         <>
-          <div style={{opacity: seg(u, ZOOM, ZOOM + 24)}}>{lightBase(760)}</div>
-          {ring > 0 && ring < 1 && <div style={{position: 'absolute', left: jx, top: jy, width: 420 * out(ring), height: 250 * out(ring), transform: 'translate(-50%, -50%)', borderRadius: '50%', border: `6px solid ${C.white}`, opacity: 1 - ring}} />}
-          <At y={965} x={20} r={20}>
-            <Line text="Landmark Project" at={4 * BAR + ZOOM + 14} size={48} weight={500} color={C.muted} />
-            <div style={{height: 10}} />
+          <div style={{opacity: seg(u, ZOOM, ZOOM + 24)}}>{lightBase(620)}</div>
+          {ring > 0 && ring < 1 && <div style={{position: 'absolute', left: jx, top: jy, width: 420 * out(ring), height: 420 * out(ring), transform: 'translate(-50%, -50%)', borderRadius: '50%', border: `6px solid ${C.white}`, opacity: 1 - ring}} />}
+          {card > 0 && (
+            <div style={{position: 'absolute', left: jx - 450, top: jy - 196 - 600, width: 900, height: 600, transformOrigin: '50% 105%', transform: `scale(${card})`, opacity: Math.min(1, card * 2)}}>
+              <div style={{position: 'absolute', left: 426, top: 566, width: 48, height: 48, background: C.white, transform: 'rotate(45deg)', boxShadow: '0 18px 40px rgba(20,26,40,0.28)'}} />
+              <div style={{position: 'absolute', inset: 0, background: C.white, borderRadius: 34, boxShadow: '0 24px 60px rgba(20,26,40,0.32)'}} />
+              <div style={{position: 'absolute', inset: 13, borderRadius: 23, overflow: 'hidden'}}>
+                <Img src={staticFile('bg/landmark.webp')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${1.02 + (u - ZOOM) * 0.0006})`}} />
+              </div>
+            </div>
+          )}
+          <At y={985} x={20} r={20}>
+            <Line text="Landmark Project" at={4 * BAR + ZOOM + 14} size={46} weight={600} color={C.muted} />
+            <div style={{height: 6}} />
             <Line text="Reliance New Energy Project" at={4 * BAR + ZOOM + 20} size={74} />
             <Line text="Jamnagar" at={4 * BAR + ZOOM + 29} size={150} accent="Jamnagar" />
           </At>
@@ -251,8 +263,9 @@ export const MeghdootNewYear: React.FC = () => (
     {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR - 8} file="whip" v={0.45} />)}
     {[6, 7, 8, 9].map((b) => <Sfx key={b} at={b * BAR + 2} file="thump" v={0.5} />)}
     {STATES.map((n, i) => <Sfx key={n} at={9 * BAR + popAt(i)} file="thump" v={0.32} len={40} />)}
-    <Sfx at={11 * BAR - 8} file="whoosh" v={0.45} />
-    <Sfx at={11 * BAR + 27} file="impact" v={0.4} />
+    <Sfx at={11 * BAR - 28} file="whoosh" v={0.45} />
+    <Sfx at={11 * BAR} file="impact" v={0.4} />
+    <Sfx at={11 * BAR + 2} file="whoosh" v={0.3} />
     <Sfx at={12 * BAR + 24} file="whoosh" v={0.45} />
     <Sfx at={14 * BAR} file="thump" v={0.5} />
     <Sfx at={15 * BAR - 8} file="whoosh" v={0.35} />

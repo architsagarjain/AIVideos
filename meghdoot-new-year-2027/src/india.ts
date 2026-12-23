@@ -10,8 +10,8 @@ const BLUE = ['Gujarat', 'Chhattisgarh', 'Karnataka', 'Odisha'];
 // label positions, in map units (roughly degrees) from the map centre
 const LABEL: Record<string, [number, number]> = {Maharashtra: [-6.9, -3.1], Gujarat: [-11.2, 0.3], 'Madhya Pradesh': [-4.2, 1.2], Chhattisgarh: [-0.9, -1.4], Jharkhand: [3.3, 1.2], Odisha: [3.7, -3.7], 'Andhra Pradesh': [0.6, -7.2], Karnataka: [-7.4, -7.9], 'Tamil Nadu': [-1.6, -11.6]};
 export const popAt = (i: number) => 14 + i * BEAT / 2;
-export const ZOOM = 2 * BAR;
-export const mapMatrix = (x: number) => new THREE.Matrix4().compose(new THREE.Vector3(x, 1.5, -0.25), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.4, 0, 0)), new THREE.Vector3(1, 1, 1));
+export const ZOOM = 2 * BAR - BEAT; // the pin lands on the bar line, one beat later
+export const mapMatrix = (x: number) => new THREE.Matrix4().compose(new THREE.Vector3(x, 1.5, -0.72), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, 0)), new THREE.Vector3(1, 1, 1));
 export const labelPos = (i: number, x: number) => new THREE.Vector3(LABEL[STATES[i]][0] * SCALE, LABEL[STATES[i]][1] * SCALE, 0.2).applyMatrix4(mapMatrix(x));
 export const jamnagar = (x: number) => new THREE.Vector3(data.jamnagar[0] * SCALE, data.jamnagar[1] * SCALE, 0.17).applyMatrix4(mapMatrix(x));
 
@@ -58,12 +58,12 @@ export const india = (paint: (c: string, r?: number) => THREE.Material, x: numbe
         o.position.z = mix(-0.07, 0.055, p);
         o.scale.z = 1;
       });
-      const d = seg(u, ZOOM + 16, ZOOM + 27, (n) => n * n);
-      pin.visible = u > ZOOM + 15;
+      const d = seg(u, ZOOM + 10, ZOOM + 20, (n) => n * n);
+      pin.visible = u > ZOOM + 9;
       pin.position.set(j.x, j.y + (1 - d) * 1.6, j.z);
-      const q = u - ZOOM - 27;
+      const q = u - ZOOM - 20;
       const squash = q > 0 ? Math.exp(-q / 5) * Math.cos(q * 0.7) * 0.22 : 0;
-      pin.scale.set(1 + squash, 1 - squash, 1 + squash);
+      pin.scale.set(1 + squash, 1 - squash, 1 + squash).multiplyScalar(0.68);
     },
   };
 };
@@ -72,9 +72,9 @@ export const india = (paint: (c: string, r?: number) => THREE.Material, x: numbe
 export const mapCamera = (u: number, x: number) => {
   const j = jamnagar(x);
   const p = Math.max(0, u) / ZOOM;
-  const z = seg(u, ZOOM - 10, ZOOM + 32, inOut);
-  const pos = new THREE.Vector3(x + mix(-0.16, 0.16, p), 1.24, 7.5 - 0.35 * p).lerp(new THREE.Vector3(j.x + 0.24, j.y - 0.5 + Math.max(0, u - ZOOM) * 0.0008, j.z + 3.0 - Math.max(0, u - ZOOM) * 0.002), z);
-  const look = new THREE.Vector3(x, 1.2, -0.3).lerp(new THREE.Vector3(j.x + 0.24, j.y - 0.16, j.z), z);
+  const z = seg(u, ZOOM - 12, ZOOM + 24, inOut);
+  const pos = new THREE.Vector3(x + mix(-0.06, 0.06, p), 1.2, 7.1 - 0.3 * p).lerp(new THREE.Vector3(j.x, j.y + 0.2, j.z + 3.0 - Math.max(0, u - ZOOM) * 0.0015), z);
+  const look = new THREE.Vector3(x, 1.2, -0.3).lerp(new THREE.Vector3(j.x, j.y + 0.2, j.z), z);
   return {pos, look};
 };
 export const popEase = (u: number, i: number) => seg(u, popAt(i) + 2, popAt(i) + 14, out);
